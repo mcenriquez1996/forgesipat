@@ -1,0 +1,804 @@
+{
+ "generated": "2026-12-08",
+ "term": 3,
+ "note": "One way snapshot. Edit the source, then re-run tools/seed_bow.py.",
+ "source_verification": "workflow term3-bow-extract, adversarial verify, all CLEAN",
+ "grades": [
+  {
+   "grade": 7,
+   "label": "Grade 7",
+   "contentStandard": [
+    "the four operations with integers",
+    "simplification of numerical expressions involving integers",
+    "absolute value of an integer",
+    "the solution of simple equations",
+    "the evaluation of algebraic expressions following substitution",
+    "the rearrangement of a formula to make a different variable the subject of the formula",
+    "outcomes from experiments"
+   ],
+   "performanceStandard": [
+    "perform the four operations with integers.",
+    "simplify numerical expressions involving integers.",
+    "identify the absolute value of an integer.",
+    "solve simple equations.",
+    "substitute into an algebraic expression to evaluate the expression.",
+    "rearrange a formula to make a different variable the subject of the formula.",
+    "gather data from experiments and represent the data in different forms.",
+    "write numbers in scientific notation and perform operations on numbers written in scientific notation."
+   ],
+   "weeks": [
+    {
+     "week": 1,
+     "weekLabel": "1",
+     "strand": "Number and Algebra",
+     "topic": "Adding and subtracting integers (concrete/pictorial models)",
+     "competencies": [
+      {
+       "code": "G7-T3-W01-1",
+       "text": "Add and subtract integers; using concrete models (e.g., counters, integer chips), pictorial models (e.g., bar models, number lines), and with integers written as numerals."
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "weekLabel": "2",
+     "strand": "Number and Algebra",
+     "topic": "Multiplying/dividing integers; GEMDAS",
+     "competencies": [
+      {
+       "code": "G7-T3-W02-1",
+       "text": "Multiply and divide integers."
+      },
+      {
+       "code": "G7-T3-W02-2",
+       "text": "Simplify numerical expressions involving integers using number properties and the order of operations (GEMDAS)."
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "weekLabel": "3",
+     "strand": "Number and Algebra",
+     "topic": "Absolute value; simple equations with bar models",
+     "competencies": [
+      {
+       "code": "G7-T3-W03-1",
+       "text": "Identify the absolute value of an integer, and its meaning on the number line."
+      },
+      {
+       "code": "G7-T3-W03-2",
+       "text": "Solve simple equations represented by bar models to find unknowns."
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "weekLabel": "4",
+     "strand": "Number and Algebra",
+     "topic": "Variables vs constants; evaluating algebraic expressions",
+     "competencies": [
+      {
+       "code": "G7-T3-W04-1",
+       "text": "Distinguish a variable from a constant in an algebraic expression."
+      },
+      {
+       "code": "G7-T3-W04-2",
+       "text": "Evaluate algebraic expressions given the value/s of the variable/s."
+      }
+     ]
+    },
+    {
+     "week": 5,
+     "weekLabel": "5",
+     "strand": "Number and Algebra",
+     "topic": "Translating verbal phrases; properties of equality",
+     "competencies": [
+      {
+       "code": "G7-T3-W05-1",
+       "text": "Translate verbal phrases into algebraic expressions."
+      },
+      {
+       "code": "G7-T3-W05-2",
+       "text": "Illustrate the properties of equality."
+      }
+     ]
+    },
+    {
+     "week": 6,
+     "weekLabel": "6",
+     "strand": "Number and Algebra",
+     "topic": "Rearranging formulas; writing equations",
+     "competencies": [
+      {
+       "code": "G7-T3-W06-1",
+       "text": "Solve one variable in terms of the other variables in a formula."
+      },
+      {
+       "code": "G7-T3-W06-2",
+       "text": "Write equations in algebraic form."
+      }
+     ]
+    },
+    {
+     "week": 7,
+     "weekLabel": "7",
+     "strand": "Number and Algebra",
+     "topic": "Solving equations; problems with expressions and formulas",
+     "competencies": [
+      {
+       "code": "G7-T3-W07-1",
+       "text": "Find the value of an unknown in an equation where the unknown is non-negative."
+      },
+      {
+       "code": "G7-T3-W07-2",
+       "text": "Solve problems involving algebraic expressions and formulas."
+      }
+     ]
+    },
+    {
+     "week": 8,
+     "weekLabel": "8",
+     "strand": "Data and Probability",
+     "topic": "Collecting data from experiments; outcomes",
+     "competencies": [
+      {
+       "code": "G7-T3-W08-1",
+       "text": "Collect data from experiments (e.g., number of heads obtained when tossing a coin, a number of times, number of prime numbers obtained when rolling a die a number of times)."
+      },
+      {
+       "code": "G7-T3-W08-2",
+       "text": "Express outcomes in words and/or symbols, and represent outcomes in tables and/or graphs."
+      }
+     ]
+    },
+    {
+     "week": 9,
+     "weekLabel": "9",
+     "strand": "Data and Probability",
+     "topic": "Problems using experiment outcomes; scientific notation",
+     "competencies": [
+      {
+       "code": "G7-T3-W09-1",
+       "text": "Solve problems using the outcomes of experiments"
+      },
+      {
+       "code": "G7-T3-W09-2",
+       "text": "Write numbers in scientific notation to represent very large or very small numbers, and vice versa."
+      }
+     ]
+    },
+    {
+     "week": 10,
+     "weekLabel": "10",
+     "strand": "Data and Probability",
+     "topic": "Operations in scientific notation",
+     "competencies": [
+      {
+       "code": "G7-T3-W10-1",
+       "text": "Perform operations on numbers expressed in scientific notation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "grade": 8,
+   "label": "8",
+   "contentStandard": [
+    "linear equations in two variables and their graphs",
+    "systems of linear equations in two variables",
+    "linear inequalities in two variables",
+    "measures of variability for ungrouped data",
+    "interpretation and analysis of graphs from primary and secondary data",
+    "experimental and theoretical probability",
+    "the Fundamental Counting Principle"
+   ],
+   "performanceStandard": [
+    "graph linear equations in two variables.",
+    "solve a system of linear equations graphically and algebraically.",
+    "use linear inequalities in two variables in the solution of problems.",
+    "calculate measures of variability for ungrouped data.",
+    "interpret and analyze graphs from primary and secondary data.",
+    "determine the number of possible outcomes of an experiment using the Fundamental Counting Principle.",
+    "calculate the probability of a single event and the probability of simple combined events."
+   ],
+   "weeks": [
+    {
+     "week": 1,
+     "weekLabel": "1",
+     "strand": "Number and Algebra",
+     "topic": "Systems of linear equations in two variables (graphing)",
+     "competencies": [
+      {
+       "code": "G8-T3-W01-1",
+       "text": "Define and illustrate a system of linear equations in two variables."
+      },
+      {
+       "code": "G8-T3-W01-2",
+       "text": "Solve a system of linear equations (with integer solutions) by graphing."
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "weekLabel": "2 to 4",
+     "strand": "Number and Algebra",
+     "topic": "Systems of linear equations in two variables (classification and algebraic solution)",
+     "competencies": [
+      {
+       "code": "G8-T3-W02-1",
+       "text": "Classify the types of systems of linear equations based on the number of solutions."
+      },
+      {
+       "code": "G8-T3-W02-2",
+       "text": "Solve algebraically a system of linear equations in two variables."
+      },
+      {
+       "code": "G8-T3-W02-3",
+       "text": "Solve problems involving systems of linear equations in two variables."
+      }
+     ]
+    },
+    {
+     "week": 5,
+     "weekLabel": "5",
+     "strand": "Number and Algebra",
+     "topic": "Linear inequalities in two variables",
+     "competencies": [
+      {
+       "code": "G8-T3-W05-1",
+       "text": "Recognize and solve problems involving linear inequalities in two variables."
+      }
+     ]
+    },
+    {
+     "week": 6,
+     "weekLabel": "6",
+     "strand": "Data and Probability",
+     "topic": "Measures of variability for ungrouped data; graphs from primary data",
+     "competencies": [
+      {
+       "code": "G8-T3-W06-1",
+       "text": "Calculate the measures of variability (range, mean deviation, and standard deviation) for ungrouped data."
+      },
+      {
+       "code": "G8-T3-W06-2",
+       "text": "Draw conclusions from statistical data using the measures of variability."
+      },
+      {
+       "code": "G8-T3-W06-3",
+       "text": "Investigate, interpret, and analyze graphs from primary data (e.g., examination scores)."
+      }
+     ]
+    },
+    {
+     "week": 7,
+     "weekLabel": "7",
+     "strand": "Data and Probability",
+     "topic": "Graphs from secondary data; theoretical vs. experimental probability",
+     "competencies": [
+      {
+       "code": "G8-T3-W07-1",
+       "text": "Investigate, interpret, and analyze graphs from secondary data."
+      },
+      {
+       "code": "G8-T3-W07-2",
+       "text": "Differentiate theoretical from experimental probability by conducting an experiment or an investigation."
+      }
+     ]
+    },
+    {
+     "week": 8,
+     "weekLabel": "8",
+     "strand": "Data and Probability",
+     "topic": "Sample space; Fundamental Counting Principle",
+     "competencies": [
+      {
+       "code": "G8-T3-W08-1",
+       "text": "Describe the sample space of an experiment."
+      },
+      {
+       "code": "G8-T3-W08-2",
+       "text": "Use the Fundamental Counting Principle to determine the number of possible outcomes of an experiment."
+      }
+     ]
+    },
+    {
+     "week": 9,
+     "weekLabel": "9",
+     "strand": "Data and Probability",
+     "topic": "Theoretical probability of a single event",
+     "competencies": [
+      {
+       "code": "G8-T3-W09-1",
+       "text": "Calculate the theoretical probability of a single event by listing all possible outcomes."
+      },
+      {
+       "code": "G8-T3-W09-2",
+       "text": "Describe probability as a measure of the chance of an event occurring."
+      }
+     ]
+    },
+    {
+     "week": 10,
+     "weekLabel": "10",
+     "strand": "Data and Probability",
+     "topic": "Probability of simple combined events",
+     "competencies": [
+      {
+       "code": "G8-T3-W10-1",
+       "text": "Calculate the probability of simple combined events by listing, or by possibility diagrams or tree diagrams."
+      },
+      {
+       "code": "G8-T3-W10-2",
+       "text": "Solve problems involving experimental probability and/or theoretical probability using the Fundamental Counting Principle."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "grade": 9,
+   "label": "Grade 9",
+   "contentStandard": [
+    "similarity of polygons",
+    "special triangles",
+    "direct and inverse variation",
+    "triangle theorems and triangle inequality theorems",
+    "the trigonometric ratios and their application",
+    "interpretation and analysis of data to assess whether the data may be misleading",
+    "probabilities of simple and compound events"
+   ],
+   "performanceStandard": [
+    "illustrate and apply similarity of polygons, including triangles.",
+    "apply direct and inverse variation.",
+    "apply triangle theorems and triangle inequality theorems.",
+    "apply trigonometric ratios to solve right triangles.",
+    "interpret and analyze data to assess whether the data may be misleading.",
+    "determine the probabilities of simple and compound events."
+   ],
+   "weeks": [
+    {
+     "week": 1,
+     "weekLabel": "1",
+     "strand": "Measurement and Geometry",
+     "topic": "Similarity of polygons and triangle similarity theorems",
+     "competencies": [
+      {
+       "code": "G9-T3-W01-1",
+       "text": "Illustrate similarity of polygon"
+      },
+      {
+       "code": "G9-T3-W01-2",
+       "text": "Illustrate and apply triangle similarity theorems in different situations."
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "weekLabel": "2 to 3",
+     "strand": "Measurement and Geometry; Number and Algebra",
+     "topic": "Triangle similarity problems, special triangles (30-60-90, 45-45-90), and introduction to direct/inverse variation",
+     "competencies": [
+      {
+       "code": "G9-T3-W02-1",
+       "text": "Solve problems involving triangle similarity."
+      },
+      {
+       "code": "G9-T3-W02-2",
+       "text": "Solve problems involving measures of sides and angles of special triangles (30-60-90, 45-45-90)."
+      },
+      {
+       "code": "G9-T3-W02-3",
+       "text": "Illustrate real-life situations that involve direct variation and real-life situations that involve inverse variation."
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "weekLabel": "4",
+     "strand": "Number and Algebra",
+     "topic": "Variation statements and solving variation problems",
+     "competencies": [
+      {
+       "code": "G9-T3-W04-1",
+       "text": "Translate a relationship between two quantities into a variation statement and/or a mathematical equation, given a table of values or a graph."
+      },
+      {
+       "code": "G9-T3-W04-2",
+       "text": "Solve problems involving variation."
+      }
+     ]
+    },
+    {
+     "week": 5,
+     "weekLabel": "5 to 7",
+     "strand": "Measurement and Geometry",
+     "topic": "Triangle theorems, triangle inequalities, and trigonometric ratios (sine, cosine, tangent)",
+     "competencies": [
+      {
+       "code": "G9-T3-W05-1",
+       "text": "Solve problems involving the perpendicular bisector theorem, isosceles triangle theorem, theorems on equilateral triangles, and the midline theorem."
+      },
+      {
+       "code": "G9-T3-W05-2",
+       "text": "Explain theorems on triangle inequalities and apply these theorems in comparing measures in a triangle."
+      },
+      {
+       "code": "G9-T3-W05-3",
+       "text": "Determine the values of the sine, cosine, and tangent trigonometric ratios corresponding to the angles of the special triangles."
+      },
+      {
+       "code": "G9-T3-W05-4",
+       "text": "Find the values of the sine, cosine, and tangent ratios of any acute angle."
+      },
+      {
+       "code": "G9-T3-W05-5",
+       "text": "Use the trigonometric ratios in solving right triangles."
+      }
+     ]
+    },
+    {
+     "week": 8,
+     "weekLabel": "8",
+     "strand": "Measurement and Geometry",
+     "topic": "Angles of elevation and depression",
+     "competencies": [
+      {
+       "code": "G9-T3-W08-1",
+       "text": "Illustrate angles of elevation and angles of depression."
+      },
+      {
+       "code": "G9-T3-W08-2",
+       "text": "Solve real-life problems involving right triangles through the application of the trigonometric ratios."
+      }
+     ]
+    },
+    {
+     "week": 9,
+     "weekLabel": "9",
+     "strand": "Data and Probability",
+     "topic": "Interpreting/analyzing (possibly misleading) data; simple and compound events",
+     "competencies": [
+      {
+       "code": "G9-T3-W09-1",
+       "text": "Interpret and analyze data from the digital media that are in tabular or graphical form to assess whether the data may be misleading."
+      },
+      {
+       "code": "G9-T3-W09-2",
+       "text": "Illustrate simple and compound events."
+      }
+     ]
+    },
+    {
+     "week": 10,
+     "weekLabel": "10",
+     "strand": "Data and Probability",
+     "topic": "Probabilities of simple and compound events",
+     "competencies": [
+      {
+       "code": "G9-T3-W10-1",
+       "text": "Determine the probabilities of simple and compound events."
+      },
+      {
+       "code": "G9-T3-W10-2",
+       "text": "Solve problems involving probabilities of simple and compound events."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "grade": 10,
+   "label": "Grade 10",
+   "contentStandard": [
+    "The learners should have knowledge and understanding of… evaluation of statistical reports",
+    "union and intersection of events, dependent and independent events, and complementary events",
+    "simple interest, compound interest, and depreciation",
+    "central angles; inscribed angles; and angles and lengths formed by intersecting chords, secants, and tangents of a circle",
+    "sectors and segments of a circle, and their areas"
+   ],
+   "performanceStandard": [
+    "By the end of the term, the learners are able to… evaluate statistical reports.",
+    "calculate probabilities in relation to union and intersection of events; dependent and independent events; and complementary events.",
+    "calculate compound interest and depreciation.",
+    "apply properties and relationships of central angles, inscribed angles, chords, secants, and tangents of circles.",
+    "define sectors and segments of a circle, and find their areas."
+   ],
+   "weeks": [
+    {
+     "week": 1,
+     "weekLabel": "1",
+     "strand": "Data and Probability",
+     "topic": "Evaluating statistical reports; mutually exclusive and non-mutually exclusive events",
+     "competencies": [
+      {
+       "code": "G10-T3-W01-1",
+       "text": "Evaluate statistical reports by linking claims to displays, statistics, and representative data."
+      },
+      {
+       "code": "G10-T3-W01-2",
+       "text": "Illustrate mutually exclusive events and non-mutually exclusive events."
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "weekLabel": "2 to 3",
+     "strand": "Data and Probability",
+     "topic": "Complementary events; probability of union/intersection, dependent/independent, and complementary events",
+     "competencies": [
+      {
+       "code": "G10-T3-W02-1",
+       "text": "Identify complementary events."
+      },
+      {
+       "code": "G10-T3-W02-2",
+       "text": "Solve probability problems involving: a. union and intersection of events, including mutually and non-mutually exclusive events b. dependent and independent events, including conditional probability where the solution is limited to the use of contingency tables or Venn diagrams c. complementary events"
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "weekLabel": "2 to 3",
+     "strand": "Number and Algebra",
+     "topic": "Simple interest vs. compound interest (inductive exploration)",
+     "competencies": [
+      {
+       "code": "G10-T3-W02-1",
+       "text": "Explore inductively the relationship between simple interest and compound interest."
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "weekLabel": "4",
+     "strand": "Number and Algebra",
+     "topic": "Compound interest via repeated applications of simple interest",
+     "competencies": [
+      {
+       "code": "G10-T3-W04-1",
+       "text": "Calculate compound interest by repeated applications of simple interest."
+      },
+      {
+       "code": "G10-T3-W04-2",
+       "text": "Solve problems involving compound interest by repeated applications of simple interest."
+      }
+     ]
+    },
+    {
+     "week": 5,
+     "weekLabel": "5",
+     "strand": "Number and Algebra",
+     "topic": "Formulas for compound interest and depreciation; effect of compounding frequency",
+     "competencies": [
+      {
+       "code": "G10-T3-W05-1",
+       "text": "Explain inductively the formulas for compound interest and depreciation."
+      },
+      {
+       "code": "G10-T3-W05-2",
+       "text": "Explore inductively the differences in the amount of compound interest obtained on amounts of money invested: a. annually b. quarterly c. monthly"
+      }
+     ]
+    },
+    {
+     "week": 6,
+     "weekLabel": "6",
+     "strand": "Number and Algebra",
+     "topic": "Real-life compound interest and depreciation problems",
+     "competencies": [
+      {
+       "code": "G10-T3-W06-1",
+       "text": "Solve real-life problems involving: a. compound interest b. depreciation"
+      }
+     ]
+    },
+    {
+     "week": 7,
+     "weekLabel": "7 to 8",
+     "strand": "Measurement and Geometry",
+     "topic": "Central and inscribed angles; angles formed by chords, secants, and tangents of a circle",
+     "competencies": [
+      {
+       "code": "G10-T3-W07-1",
+       "text": "Establish properties and relationships for central angles, inscribed angles, secants, and tangents, of a circle."
+      },
+      {
+       "code": "G10-T3-W07-2",
+       "text": "Solve problems involving: a. central angles b. inscribed angles c. angles formed by two intersecting chords d. angles formed by two secants intersecting outside the circle e. angles formed by two intersecting tangents f. angles formed by intersecting secant and tangent"
+      },
+      {
+       "code": "G10-T3-W07-3",
+       "text": "Establish properties and relationships for chords, secants, and tangents."
+      }
+     ]
+    },
+    {
+     "week": 9,
+     "weekLabel": "9",
+     "strand": "Measurement and Geometry",
+     "topic": "Lengths formed by chords/secants/tangents; sectors and segments of a circle and their areas",
+     "competencies": [
+      {
+       "code": "G10-T3-W09-1",
+       "text": "Solve problems involving lengths of: a. intersecting chords b. two secant segments intersecting outside a circle c. two intersecting tangent segments"
+      },
+      {
+       "code": "G10-T3-W09-2",
+       "text": "Define sectors and segments of a circle and find their areas."
+      }
+     ]
+    },
+    {
+     "week": 10,
+     "weekLabel": "10",
+     "strand": "Measurement and Geometry",
+     "topic": "Area of a sector, segment, and shaded regions involving sectors or segments",
+     "competencies": [
+      {
+       "code": "G10-T3-W10-1",
+       "text": "Solve problems involving area of a sector of a circle, segment of a circle, and shaded regions in other figures that involve sectors or segments."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "grade": 11,
+   "label": "Grade 11 - General Mathematics (SHS)",
+   "contentStandard": [
+    "The learners should have knowledge and understanding of… compound interest; simple and general annuities; and business and consumer loans",
+    "The learners should have knowledge and understanding of… basic concepts of: a. statistical hypothesis testing b. test of difference (parametric or non-parametric) c. test of relationships d. simple linear regression",
+    "The learners should have knowledge and understanding of… logical propositions, syllogisms, and fallacies"
+   ],
+   "performanceStandard": [
+    "By the end of the term, the learners are able to… Develop and present a digital financial proposal comparing investments with data, graphs, and evidence-based recommendations.",
+    "Design, conduct, and present a data investigation applying statistical tests and visualizations to real-life datasets.",
+    "Apply logical propositions and fallacies, demonstrating truth values and reasoning through tables, charts, and examples."
+   ],
+   "weeks": [
+    {
+     "week": 1,
+     "weekLabel": "1",
+     "strand": "Number and Algebra",
+     "topic": "Compound interest",
+     "competencies": [
+      {
+       "code": "G11-T3-W01-1",
+       "text": "Solve problems involving compound interest, including maturity value, future value, nominal rates, and number of terms."
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "weekLabel": "2",
+     "strand": "Number and Algebra",
+     "topic": "Annuities",
+     "competencies": [
+      {
+       "code": "G11-T3-W02-1",
+       "text": "Illustrate simple annuity, general annuity, and deferred annuity."
+      },
+      {
+       "code": "G11-T3-W02-2",
+       "text": "Solve problems involving annuities."
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "weekLabel": "3",
+     "strand": "Number and Algebra",
+     "topic": "Fair market value of a cash flow stream",
+     "competencies": [
+      {
+       "code": "G11-T3-W03-1",
+       "text": "Calculate the fair market value of a cash flow stream that includes an annuity."
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "weekLabel": "4",
+     "strand": "Number and Algebra",
+     "topic": "Business and consumer loans",
+     "competencies": [
+      {
+       "code": "G11-T3-W04-1",
+       "text": "Differentiate between business and consumer loans and their characteristics, such as repayment terms, requirements, purpose, and interest rates."
+      },
+      {
+       "code": "G11-T3-W04-2",
+       "text": "Solve problems involving business and consumer loans (e.g., amortization, mortgage)."
+      }
+     ]
+    },
+    {
+     "week": 5,
+     "weekLabel": "5 to 6",
+     "strand": "Data and Probability",
+     "topic": "Statistical hypothesis testing & simple linear regression",
+     "competencies": [
+      {
+       "code": "G11-T3-W05-1",
+       "text": "Illustrate: a. null hypothesis b. alternative hypothesis c. level of significance d. types of error"
+      },
+      {
+       "code": "G11-T3-W05-2",
+       "text": "Formulate the null and alternative hypotheses of a given problem."
+      },
+      {
+       "code": "G11-T3-W05-3",
+       "text": "Determine the: a. level of significance b. types of error appropriate to a given hypothesis"
+      },
+      {
+       "code": "G11-T3-W05-4",
+       "text": "Test hypotheses for one and two population means using technology employing the following statistical tools: a. z-test for known standard deviation b. z-test for unknown standard deviation c. one-sample t-test d. independent samples t-test e. paired samples t-test"
+      },
+      {
+       "code": "G11-T3-W05-5",
+       "text": "Conclude from the results of hypothesis testing on: a. one and two population means using t-test and z-test b. relationship using Pearson r correlations"
+      },
+      {
+       "code": "G11-T3-W05-6",
+       "text": "Construct a scatter plot and estimate the strength of association between variables."
+      },
+      {
+       "code": "G11-T3-W05-7",
+       "text": "Draw the line of best fit for a scatter plot."
+      }
+     ]
+    },
+    {
+     "week": 7,
+     "weekLabel": "7",
+     "strand": "Data and Probability",
+     "topic": "Pearson's r correlation",
+     "competencies": [
+      {
+       "code": "G11-T3-W07-1",
+       "text": "Determine the degree of relationship between two variables using Pearson’s r correlation."
+      },
+      {
+       "code": "G11-T3-W07-2",
+       "text": "Conclude from the results of hypothesis testing on: a. one and two population means using t-test and z-test b. relationship using Pearson r correlations"
+      }
+     ]
+    },
+    {
+     "week": 8,
+     "weekLabel": "8 to 10",
+     "strand": "Number and Algebra",
+     "topic": "Logic: propositions, operations, tautologies",
+     "competencies": [
+      {
+       "code": "G11-T3-W08-1",
+       "text": "Identify logical propositions."
+      },
+      {
+       "code": "G11-T3-W08-2",
+       "text": "Differentiate simple from compound propositions."
+      },
+      {
+       "code": "G11-T3-W08-3",
+       "text": "Illustrate basic logical operations."
+      },
+      {
+       "code": "G11-T3-W08-4",
+       "text": "Illustrate the different forms of conditional propositions."
+      },
+      {
+       "code": "G11-T3-W08-5",
+       "text": "Illustrate different types of tautologies and contradictions using practical situations."
+      },
+      {
+       "code": "G11-T3-W08-6",
+       "text": "Determine the truth values of propositions in a practical situation."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+node_modules/
+package-lock.json
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# scratch photographs that are not part of the gate corpus
+scratch/
+docs/dev/samples/

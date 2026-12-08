@@ -1,0 +1,32 @@
+name: gate
+
+# The accuracy gate. A silent wrong grade is the only unrecoverable failure
+# in this product, so the gate runs on every push and blocks the merge.
+
+on:
+  push:
+    branches: [main, 'milestone/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  accuracy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install an image decoder
+        run: npm install --no-save sharp
+
+      - name: Geometry self check
+        run: node tools/geomcheck.mjs
+
+      - name: Service worker cache list is current
+        run: node tools/swgen.mjs --check
+
+      - name: Accuracy gate
+        run: node tools/gate.mjs

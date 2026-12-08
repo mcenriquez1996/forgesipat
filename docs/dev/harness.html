@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detection harness</title>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+  .stage { position: relative; display: inline-block; max-width: 100%; }
+  .stage img { max-width: 100%; display: block; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; }
+  .k { font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .pill.marked { background: #e8f4ec; color: #1d6b3a; }
+  .pill.blank  { background: #eef0f3; color: #666d78; }
+  .pill.flag   { background: #fdf3e3; color: #9a5b00; }
+</style>
+</head>
+<body>
+
+<header class="bar"><h1>Detection harness</h1><span>Milestone Paper</span></header>
+
+<main>
+  <div class="card">
+    <h2>Load a photograph of a printed sheet</h2>
+    <p>Print the sheet from the <a href="../index.html">main page</a>, fill some bubbles in, photograph it,
+       and drop the file here. Nothing is uploaded. Everything runs in this tab.</p>
+    <div class="row">
+      <div>
+        <label for="file">Photograph</label>
+        <input id="file" type="file" accept="image/*">
+      </div>
+      <div>
+        <label for="items">Items on the sheet</label>
+        <input id="items" type="number" min="1" max="100" value="50">
+      </div>
+      <div>
+        <label for="paper">Paper</label>
+        <select id="paper">
+          <option value="a4">A4</option>
+          <option value="short">Short bond</option>
+          <option value="long">Long bond</option>
+        </select>
+      </div>
+    </div>
+    <div id="status" class="status warn">Waiting for an image.</div>
+  </div>
+
+  <div class="card">
+    <h2>Overlay</h2>
+    <p class="note">Green is a confident mark. Grey is clean paper. Amber is flagged, which means the engine
+       refused to guess and is handing it to the teacher.</p>
+    <div class="stage"><img id="img" alt=""><canvas id="ov"></canvas></div>
+  </div>
+
+  <div class="card">
+    <h2>Timings</h2>
+    <div class="grid2 k mono" id="timings"></div>
+  </div>
+
+  <div class="card">
+    <h2>Read</h2>
+    <div class="grid2 k" id="read"></div>
+  </div>
+</main>
+
+<script type="module">
+import { readSheet } from '../js/vision/pipeline.js';
+import { project } from '../js/vision/homography.js';
+import { MARK } from '../js/vision/classify.js';
+
+const $ = id => document.getElementById(id);
+let lastFile = null;
+
+$('file').addEventListener('change', e => { lastFile = e.target.files[0]; run(); });
+$('items').addEventListener('change', run);
+$('paper').addEventListener('change', run);
+
+async function run() {
+  if (!lastFile) return;
+  setStatus('warn', 'Reading...');
+  const bmp = await createImageBitmap(lastFile);
+  const c = new OffscreenCanvas(bmp.width, bmp.height);
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(bmp, 0, 0);
+  const imageData = cx.getImageData(0, 0, bmp.width, bmp.height);
+
+  $('img').src = URL.createObjectURL(lastFile);
+  await new Promise(r => { $('img').onload = r; });
+
+  let res;
+  try {
+    res = readSheet(imageData, {
+      itemCount: parseInt($('items').value, 10),
+      paper: $('paper').value,
+    });
+  } catch (err) {
+    setStatus('bad', err.message); return;
+  }
+
+  showTimings(res.timings);
+
+  if (!res.ok) {
+    setStatus('bad', `Failed at ${res.stage}. ${res.reason}`);
+    $('read').innerHTML = '';
+    clearOverlay();
+    return;
+  }
+
+  const s = res.summary;
+  setStatus(s.needsReview ? 'warn' : 'ok',
+    `${s.marked} marked · ${s.blank} blank · ${s.flagged} flagged · ` +
+    `rotation ${res.rotationQuarters * 90} degrees · reprojection rms ${res.reprojectionRms.toFixed(2)} px · ` +
+    `rows refined ${res.rowsRefined}/${res.geometry.timing.length} · ${res.timings.total.toFixed(0)} ms`);
+
+  drawOverlay(res, bmp.width, bmp.height);
+  showRead(res.results);
+}
+
+function setStatus(kind, msg) { $('status').className = `status ${kind}`; $('status').textContent = msg; }
+
+function clearOverlay() {
+  const ov = $('ov');
+  ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+}
+
+function drawOverlay(res, w, h) {
+  const ov = $('ov');
+  ov.width = w; ov.height = h;
+  const g = ov.getContext('2d');
+  g.clearRect(0, 0, w, h);
+
+  const byItem = new Map(res.results.map(r => [r.item, r]));
+  const scale = Math.max(1, w / 900);
+
+  // fiducials
+  g.strokeStyle = '#00a0ff'; g.lineWidth = 3 * scale;
+  for (const c of res.geometry.fiducialCentres) {
+    const p = project(res.H, c.x, c.y);
+    g.beginPath(); g.arc(p.x, p.y, 10 * scale, 0, 7); g.stroke();
+  }
+
+  for (const b of res.geometry.bubbles) {
+    const r = byItem.get(b.item);
+    const dy = 0;
+    const p = project(res.H, b.x, b.y + dy);
+    const rpx = (b.r / res.mmPerPx);
+    const isPick = r && r.mark === b.option;
+    const flagged = r && String(r.status).startsWith('flag');
+
+    g.lineWidth = 2 * scale;
+    if (isPick)        g.strokeStyle = '#17b65a';
+    else if (flagged)  g.strokeStyle = '#e39a1c';
+    else               g.strokeStyle = 'rgba(120,130,145,.45)';
+    g.beginPath(); g.arc(p.x, p.y, rpx, 0, 7); g.stroke();
+  }
+}
+
+function showTimings(t) {
+  $('timings').innerHTML = Object.entries(t)
+    .map(([k, v]) => `<div>${k} <strong>${v.toFixed(1)} ms</strong></div>`).join('');
+}
+
+function showRead(results) {
+  $('read').innerHTML = results.map(r => {
+    const cls = r.status === MARK.MARKED ? 'marked' : r.status === MARK.BLANK ? 'blank' : 'flag';
+    const label = r.mark || (r.options ? r.options.join('/') : '—');
+    return `<div>${r.item}. <span class="pill ${cls}">${label}</span>
+            <span class="mono" style="opacity:.6">${r.fills.map(f => f.toFixed(2)).join(' ')}</span></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>

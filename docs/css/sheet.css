@@ -1,0 +1,70 @@
+/* sheet.css
+   The printed answer sheet. Everything is positioned in millimetres so that
+   what the printer puts on paper matches sheet/geometry.js exactly.
+   Nothing in this file may change a coordinate. Coordinates live in one
+   place and this is not it. */
+
+.sheet {
+  position: relative;
+  background: #fff;
+  color: #000;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet > * { position: absolute; box-sizing: border-box; }
+
+/* --- registration marks, never style these away ------------------------ */
+.fid       { background: #000; }
+.fid-hole  { background: #fff; }
+.tick      { background: #000; }
+
+/* --- text --------------------------------------------------------------- */
+.t { line-height: 1; white-space: nowrap; overflow: hidden; }
+.t.ttl     { font-size: 4.6mm; font-weight: 700; letter-spacing: .02em; }
+.t.sub     { font-size: 3.1mm; color: #333; }
+.t.lbl     { font-size: 3.0mm; font-weight: 700; }
+.t.nm      { font-size: 3.4mm; }
+.t.tiny    { font-size: 2.3mm; color: #444; }
+.t.num     { font-size: 3.0mm; font-weight: 700; text-align: right; }
+.t.opthead { font-size: 2.5mm; font-weight: 700; text-align: center; color: #555; }
+.t.c       { text-align: center; }
+.t.r       { text-align: right; }
+
+.rule      { background: #000; }
+
+/* --- bubbles ------------------------------------------------------------ */
+.bub {
+  border: 0.3mm solid #000;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 2.2mm;
+  color: #888;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.bub.ans { color: #9a9a9a; }
+
+/* --- QR and ruler -------------------------------------------------------- */
+.qr        { object-fit: contain; }
+.qr-ph     { border: 0.3mm dashed #999; }
+.rulerbar  { background: #000; }
+.rulertick { background: #000; }
+
+/* --- print --------------------------------------------------------------- */
+body.print { margin: 0; padding: 0; background: #fff; }
+body.print .sheet { page-break-after: always; }
+
+@media screen {
+  body.print { background: #555; padding: 8mm 0; }
+  body.print .sheet { margin: 0 auto 8mm; box-shadow: 0 2mm 6mm rgba(0,0,0,.4); }
+}
+
+@media print {
+  .sheet { box-shadow: none; margin: 0; }
+}

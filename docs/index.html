@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduForge Check</title>
+<meta name="description" content="Offline bubble sheet checker and instructional design tools for Philippine teachers.">
+<meta name="theme-color" content="#15607a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/sheet.css">
+<style>
+  #sheetWrap { background: #555; padding: 8mm 0; border-radius: 10px; overflow: auto; }
+  #sheetWrap .sheet { margin: 0 auto; box-shadow: 0 2mm 6mm rgba(0,0,0,.4); }
+  @media print {
+    body { background: #fff; }
+    header.bar, main > .card:not(#printCard), #printCard .noprint { display: none !important; }
+    main { max-width: none; padding: 0; margin: 0; }
+    #printCard { border: 0; padding: 0; margin: 0; background: #fff; }
+    #sheetWrap { background: #fff; padding: 0; border-radius: 0; overflow: visible; }
+    #sheetWrap .sheet { box-shadow: none; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <h1>EduForge Check</h1>
+  <span>scaffold, Milestone Paper</span>
+</header>
+
+<main>
+
+  <div class="card noprint">
+    <h2>Answer sheet</h2>
+    <p>Every coordinate below comes from <span class="mono">js/sheet/geometry.js</span>, the same file the
+       scanner samples from. Print at <strong>Actual size</strong>, never Fit to page, and check the 50 mm bar
+       at the foot of the sheet with a ruler before you photocopy a class set.</p>
+
+    <div class="row">
+      <div>
+        <label for="items">Items</label>
+        <input id="items" type="number" min="1" max="100" value="50">
+      </div>
+      <div>
+        <label for="paper">Paper</label>
+        <select id="paper">
+          <option value="a4">A4, 210 by 297</option>
+          <option value="short">Short bond, 8.5 by 11</option>
+          <option value="long">Long bond, 8.5 by 13</option>
+        </select>
+      </div>
+      <div>
+        <label for="exam">Exam title</label>
+        <input id="exam" type="text" value="Third Quarterly Examination">
+      </div>
+      <div>
+        <label for="school">School</label>
+        <input id="school" type="text" value="">
+      </div>
+      <div style="flex:0 0 auto">
+        <button class="primary" id="print">Print</button>
+      </div>
+    </div>
+    <div id="status" class="status ok"></div>
+  </div>
+
+  <div class="card" id="printCard">
+    <h2 class="noprint">Preview</h2>
+    <div id="sheetWrap"></div>
+  </div>
+
+  <div class="card noprint">
+    <h2>Development</h2>
+    <p>The vision engine is wired but has no corpus yet. The Gate milestone is what makes it trustworthy.</p>
+    <p><a href="dev/harness.html">Open the detection harness</a>, load a photograph of a printed sheet, and
+       watch the pipeline find the markers and read the bubbles.</p>
+  </div>
+
+</main>
+
+<script type="module">
+import { renderSheet } from './js/sheet/render.js';
+import { PAPER } from './js/sheet/geometry.js';
+
+const $ = id => document.getElementById(id);
+const pageStyle = document.createElement('style');
+document.head.appendChild(pageStyle);
+
+function draw() {
+  const itemCount = Math.max(1, Math.min(100, parseInt($('items').value || '50', 10)));
+  const paper = $('paper').value;
+  try {
+    const { html, geometry, key } = renderSheet({
+      itemCount, paper,
+      header: { exam: $('exam').value, school: $('school').value, subject: '' },
+    });
+    $('sheetWrap').innerHTML = html;
+    pageStyle.textContent =
+      `@page { size: ${geometry.page.w}mm ${geometry.page.h}mm; margin: 0 }`;
+    const f = geometry.form;
+    $('status').className = 'status ok';
+    $('status').textContent =
+      `${key} · ${f.cols} columns of ${f.rows} rows · ${geometry.bubbles.length} bubbles · ` +
+      `${geometry.timing.length} timing marks · grid ${f.gridW.toFixed(1)}mm wide`;
+  } catch (e) {
+    $('status').className = 'status bad';
+    $('status').textContent = e.message;
+  }
+}
+
+['items', 'paper', 'exam', 'school'].forEach(id => $(id).addEventListener('input', draw));
+$('print').addEventListener('click', () => window.print());
+draw();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
