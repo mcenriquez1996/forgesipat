@@ -25,6 +25,7 @@ const CACHE_FILES = [
   './js/vision/threshold.js',
   './js/vision/timing.js',
   './manifest.webmanifest',
+  './overview.html',
 ];
 /* END CACHE_FILES */
 

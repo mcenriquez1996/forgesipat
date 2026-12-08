@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduForge Check, the system</title>
+<meta name="description" content="A local first walkthrough of the design and the contents of the EduForge Check system.">
+<style>
+/* ===========================================================================
+   EduForge Check, system overview.
+   ONE FILE. No imports, no fetch, no server. Double click it and it works.
+   =========================================================================== */
+
+:root{
+  --ink:#14181d; --ink-2:#39424e; --ink-3:#6b7684; --ink-4:#9aa4b2;
+  --line:#dfe4ea; --line-2:#eef1f5;
+  --page:#f3f5f8; --card:#ffffff; --sunk:#f8fafb;
+  --brand:#15607a; --brand-2:#0f4a5e; --brand-wash:#e7f0f4;
+  --amber:#8a5300; --amber-wash:#fdf3e2;
+  --green:#15663a; --green-wash:#e7f3ec;
+  --red:#8f2222; --red-wash:#fbeceb;
+
+  /* data visualisation slots, validated light, surface #ffffff */
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894;
+  --st-good:#0aac23; --st-warn:#fbb315; --st-serious:#f18a59; --st-critical:#dc3c3d;
+
+  --r:12px; --r-s:8px;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:66px}
+body{
+  margin:0; background:var(--page); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15.5px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{line-height:1.22; margin:0; font-weight:640; letter-spacing:-.011em}
+p{margin:0 0 .85em}
+a{color:var(--brand)}
+.wrap{max-width:1080px; margin:0 auto; padding:0 24px}
+
+/* ---------- masthead ---------- */
+.mast{background:linear-gradient(161deg,#0f4a5e 0%,#15607a 46%,#1b7d93 100%); color:#fff; padding:62px 0 54px}
+.mast .wrap{display:grid; grid-template-columns:1fr auto; gap:40px; align-items:end}
+.mark{display:flex; align-items:center; gap:13px; margin-bottom:22px}
+.mark .glyph{width:38px;height:38px;border-radius:9px;background:#fff;display:grid;place-items:center;flex:0 0 auto}
+.mark .glyph i{width:16px;height:16px;border-radius:50%;border:3.4px solid var(--brand);display:block}
+.mark b{font-size:19px; font-weight:680; letter-spacing:-.015em}
+.mast h1{font-size:40px; font-weight:680; letter-spacing:-.025em; max-width:17ch}
+.mast .lede{margin-top:16px; font-size:17px; max-width:56ch; color:#d7e8ef}
+.stamp{border:1px solid rgba(255,255,255,.34); border-radius:var(--r); padding:16px 20px; min-width:208px; background:rgba(255,255,255,.07)}
+.stamp dt{font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:#a9cedb}
+.stamp dd{margin:2px 0 13px; font-size:15px; font-weight:620}
+.stamp dd:last-child{margin-bottom:0}
+
+/* ---------- nav ---------- */
+nav{position:sticky; top:0; z-index:60; background:rgba(255,255,255,.93); backdrop-filter:blur(9px); border-bottom:1px solid var(--line)}
+nav .wrap{display:flex; gap:3px; overflow-x:auto; padding:0 24px}
+nav a{padding:15px 12px; font-size:13.5px; font-weight:560; color:var(--ink-2); text-decoration:none; white-space:nowrap; border-bottom:2.5px solid transparent}
+nav a:hover{color:var(--brand); background:var(--brand-wash)}
+nav a.on{color:var(--brand); border-bottom-color:var(--brand)}
+
+/* ---------- sections ---------- */
+section{padding:62px 0 10px}
+.eyebrow{font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--brand); margin-bottom:9px}
+section h2{font-size:28px; letter-spacing:-.022em}
+section > .wrap > p.intro{font-size:16.5px; color:var(--ink-2); max-width:68ch; margin-top:12px}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:22px 24px}
+.grid{display:grid; gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.mt{margin-top:26px}
+
+/* ---------- module cards ---------- */
+.mod{position:relative; padding-left:24px}
+.mod::before{content:""; position:absolute; left:0; top:24px; bottom:24px; width:4px; border-radius:4px; background:var(--line)}
+.mod.built::before{background:var(--st-good)}
+.mod.next::before{background:var(--st-warn)}
+.mod .letter{font-family:var(--mono); font-size:12px; color:var(--ink-4); font-weight:700}
+.mod h3{font-size:16.5px; margin:3px 0 7px}
+.mod p{font-size:14px; color:var(--ink-2); margin:0}
+.tag{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:680; padding:3px 9px; border-radius:99px; margin-top:12px}
+.tag.built{background:var(--green-wash); color:var(--green)}
+.tag.next{background:var(--amber-wash); color:var(--amber)}
+.tag.later{background:var(--line-2); color:var(--ink-3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
+
+/* ---------- sheet viewer ---------- */
+.sheetbar{display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; margin-bottom:18px}
+.field{display:flex; flex-direction:column; gap:5px}
+.field label{font-size:11.5px; font-weight:680; letter-spacing:.055em; text-transform:uppercase; color:var(--ink-3)}
+input,select{font:inherit; font-size:14px; padding:7px 10px; border:1px solid var(--line); border-radius:var(--r-s); background:#fff; color:inherit}
+input[type=range]{padding:0; border:0; background:none; width:210px; accent-color:var(--brand)}
+.readout{font-family:var(--mono); font-size:12.5px; color:var(--ink-3); background:var(--sunk); border:1px solid var(--line-2); border-radius:var(--r-s); padding:9px 12px}
+.stageview{background:#5c646e; border-radius:var(--r); padding:18px; overflow:hidden; display:flex; justify-content:center}
+.sheetscale{transform-origin:top center}
+
+/* the printed sheet, same rules as css/sheet.css */
+.sheet{position:relative; background:#fff; color:#000; overflow:hidden; font-family:Arial,Helvetica,sans-serif; box-shadow:0 6px 22px rgba(0,0,0,.33)}
+.sheet > *{position:absolute; box-sizing:border-box}
+.fid{background:#000} .fid-hole{background:#fff} .tick{background:#000}
+.t{line-height:1; white-space:nowrap; overflow:hidden}
+.t.ttl{font-size:4.6mm; font-weight:700} .t.sub{font-size:3.1mm; color:#333}
+.t.lbl{font-size:3.0mm; font-weight:700} .t.tiny{font-size:2.3mm; color:#444}
+.t.num{font-size:3.0mm; font-weight:700; text-align:right}
+.t.opthead{font-size:2.5mm; font-weight:700; text-align:center; color:#555}
+.t.c{text-align:center} .t.r{text-align:right}
+.rule,.rulerbar,.rulertick{background:#000}
+.qr-ph{border:.3mm dashed #999}
+.bub{border:.3mm solid #000; border-radius:50%; background:#fff; font-size:2.2mm; color:#9a9a9a;
+     display:flex; align-items:center; justify-content:center; line-height:1}
+.bub.shade{background:#2f3540; color:#2f3540; border-color:#000}
+
+/* ---------- pipeline ---------- */
+.pipe{display:grid; gap:9px}
+.step{display:grid; grid-template-columns:30px 1fr 118px 62px; gap:14px; align-items:center;
+      padding:11px 15px; background:var(--card); border:1px solid var(--line); border-radius:var(--r-s)}
+.step .n{font-family:var(--mono); font-size:11.5px; color:var(--ink-4); font-weight:700}
+.step .nm{font-weight:620; font-size:14.5px}
+.step .nm small{display:block; font-weight:400; font-size:13px; color:var(--ink-3); margin-top:1px}
+.step .res{font-family:var(--mono); font-size:11.5px; color:var(--ink-3); text-align:right}
+.bar{height:7px; border-radius:7px; background:var(--line-2); overflow:hidden}
+.bar i{display:block; height:100%; border-radius:7px; background:var(--brand)}
+.step.big .bar i{background:var(--series-2)}
+
+/* ---------- threshold demo ---------- */
+.band{position:relative; height:62px; border-radius:var(--r-s); overflow:hidden; border:1px solid var(--line); background:#fff}
+.band .zone{position:absolute; top:0; bottom:0; display:grid; place-items:center; font-size:12px; font-weight:700; letter-spacing:.03em}
+.band .z-blank{background:var(--line-2); color:var(--ink-3)}
+.band .z-flag{background:var(--amber-wash); color:var(--amber)}
+.band .z-mark{background:var(--green-wash); color:var(--green)}
+.band .needle{position:absolute; top:-5px; bottom:-5px; width:3px; background:var(--ink); border-radius:3px; box-shadow:0 0 0 2px #fff}
+.verdict{display:flex; align-items:center; gap:11px; margin-top:16px; padding:14px 16px; border-radius:var(--r-s); font-weight:640}
+.verdict.v-mark{background:var(--green-wash); color:var(--green)}
+.verdict.v-flag{background:var(--amber-wash); color:var(--amber)}
+.verdict.v-blank{background:var(--line-2); color:var(--ink-2)}
+.verdict .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  font-size:13px;font-weight:700;flex:0 0 auto;color:#fff;line-height:1}
+.verdict.v-mark  .ic{background:var(--st-good)}
+.verdict.v-flag  .ic{background:var(--st-warn);color:#3d2800}
+.verdict.v-blank .ic{background:var(--ink-4)}
+.bubdemo{width:54px;height:54px;border-radius:50%;border:2px solid #111;display:grid;place-items:center;
+         font-weight:700;color:#111;background:#fff;flex:0 0 auto;position:relative;overflow:hidden}
+.bubdemo i{position:absolute;inset:0;background:#2f3540;border-radius:50%}
+
+/* ---------- report mockups ---------- */
+.paper{background:#fff; border:1px solid var(--line); border-radius:var(--r-s); padding:24px 26px; font-size:13px; line-height:1.5}
+.paper .ph{display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--ink); padding-bottom:10px; margin-bottom:14px}
+.paper .ph b{font-size:15px}
+.paper .ph span{font-size:11.5px; color:var(--ink-3)}
+.paper h4{font-size:12px; text-transform:uppercase; letter-spacing:.075em; color:var(--ink-3); margin:16px 0 7px}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:3px 16px; font-size:13px}
+.kv dt{color:var(--ink-3)} .kv dd{margin:0; font-weight:620}
+.sig{display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:26px}
+.sig div{font-size:11.5px; color:var(--ink-3)}
+.sig .ln{border-bottom:1px solid var(--ink); height:28px; margin-bottom:4px}
+
+table.t7{width:100%; border-collapse:collapse; font-size:13px}
+table.t7 th,table.t7 td{text-align:left; padding:7px 9px; border-bottom:1px solid var(--line-2)}
+table.t7 th{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); font-weight:680}
+table.t7 td.n{font-family:var(--mono); font-size:12.5px}
+table.t7 tr:last-child td{border-bottom:0}
+
+.pill{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px}
+.pill.keep{background:var(--green-wash); color:var(--green)}
+.pill.revise{background:var(--amber-wash); color:var(--amber)}
+.pill.reject{background:var(--red-wash); color:var(--red)}
+
+.ansrow{display:flex; flex-wrap:wrap; gap:5px; margin:0}
+.ansrow span{font-family:var(--mono); font-size:11.5px; font-weight:600; padding:2px 7px; border-radius:5px}
+.ansrow .ok{background:var(--green-wash); color:var(--green)}
+.ansrow .bad{background:var(--red-wash); color:var(--red)}
+.ansrow .more{background:none; color:var(--ink-4); font-family:inherit; font-weight:400; padding-left:3px}
+
+/* ---------- chart ---------- */
+.chart{position:relative}
+.chart svg{display:block; width:100%; height:auto; overflow:visible}
+.axis{font-size:11px; fill:var(--ink-3)}
+.gridline{stroke:var(--line-2); stroke-width:1}
+.vlabel{font-size:11px; fill:var(--ink-2); font-weight:620}
+.legend{display:flex; gap:18px; flex-wrap:wrap; font-size:12.5px; color:var(--ink-2); margin-top:12px}
+.legend b{display:inline-flex; align-items:center; gap:6px; font-weight:560}
+.legend i{width:11px; height:11px; border-radius:3px; display:block}
+#tip{position:fixed; z-index:99; pointer-events:none; background:var(--ink); color:#fff; font-size:12px;
+     padding:7px 10px; border-radius:7px; opacity:0; transition:opacity .12s; max-width:230px; line-height:1.4}
+#tip b{display:block; font-size:12.5px; margin-bottom:2px}
+
+/* ---------- misc ---------- */
+.rule-callout{border-left:4px solid var(--st-critical); background:#fff; border-radius:0 var(--r) var(--r) 0;
+              padding:22px 26px; border-top:1px solid var(--line); border-right:1px solid var(--line); border-bottom:1px solid var(--line)}
+.rule-callout h3{font-size:19px; margin-bottom:9px}
+.tiers{width:100%; border-collapse:collapse; font-size:14px; background:#fff; border-radius:var(--r); overflow:hidden; border:1px solid var(--line)}
+.tiers th,.tiers td{padding:11px 16px; border-bottom:1px solid var(--line-2); text-align:left}
+.tiers th:nth-child(n+2),.tiers td:nth-child(n+2){text-align:center; width:132px}
+.tiers thead th{background:var(--sunk); font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3)}
+.tiers tbody tr:last-child td{border-bottom:0}
+.yes{color:var(--green); font-weight:700} .no{color:var(--ink-4)}
+
+ol.ms{list-style:none; padding:0; margin:0; counter-reset:none}
+ol.ms li{display:grid; grid-template-columns:118px 1fr 92px; gap:16px; align-items:center;
+         padding:13px 18px; background:#fff; border:1px solid var(--line); border-radius:var(--r-s); margin-bottom:8px}
+ol.ms .ms-n{font-weight:700; font-size:14.5px}
+ol.ms .ms-d{font-size:14px; color:var(--ink-2)}
+ol.ms .ms-s{text-align:right}
+
+.mono{font-family:var(--mono); font-size:12.5px}
+.note{font-size:13.5px; color:var(--ink-3)}
+footer{margin-top:72px; padding:34px 0 60px; border-top:1px solid var(--line); color:var(--ink-3); font-size:13.5px}
+
+@media(max-width:760px){
+  .mast .wrap{grid-template-columns:1fr} .mast h1{font-size:30px}
+  .step{grid-template-columns:24px 1fr; } .step .bar,.step .res{display:none}
+  ol.ms li{grid-template-columns:1fr; gap:4px} ol.ms .ms-s{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<div id="tip"></div>
+
+<!-- ======================= MASTHEAD ======================= -->
+<header class="mast">
+  <div class="wrap">
+    <div>
+      <div class="mark">
+        <span class="glyph"><i></i></span>
+        <b>EduForge Check</b>
+      </div>
+      <h1>The checker is the wedge. The curriculum is the product.</h1>
+      <p class="lede">An offline bubble sheet checker for Philippine teachers that does not stop at the score.
+        It carries the DepEd paperwork, then opens onto the material that reteaches what the class missed.</p>
+    </div>
+    <dl class="stamp">
+      <dt>Status</dt><dd>Scaffold, Milestone Paper</dd>
+      <dt>Shape</dt><dd>Progressive Web App</dd>
+      <dt>Runs</dt><dd>Offline, Android first</dd>
+      <dt>To MVP</dt><dd>6 to 8 weeks</dd>
+    </dl>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap" id="nav">
+    <a href="#modules">The system</a>
+    <a href="#sheet">The sheet</a>
+    <a href="#read">How it reads</a>
+    <a href="#rule">The one rule</a>
+    <a href="#output">What teachers get</a>
+    <a href="#data">Data model</a>
+    <a href="#money">Free and paid</a>
+    <a href="#build">Build order</a>
+  </div>
+</nav>
+
+<!-- ======================= MODULES ======================= -->
+<section id="modules">
+  <div class="wrap">
+    <div class="eyebrow">What is inside</div>
+    <h2>Seven modules, four in the first release</h2>
+    <p class="intro">The checker ships first because it is the sharpest pain and the only module that
+      generates the data the rest feed on. Everything after it runs on content that already exists.</p>
+
+    <div class="grid g2 mt" id="modcards"></div>
+  </div>
+</section>
+
+<!-- ======================= SHEET ======================= -->
+<section id="sheet">
+  <div class="wrap">
+    <div class="eyebrow">Module C</div>
+    <h2>The answer sheet</h2>
+    <p class="intro">Accuracy is a paper design problem far more than a computer vision problem.
+      Every coordinate here comes from one file, <span class="mono">js/sheet/geometry.js</span>, and the
+      scanner samples from that same file. Drag the controls and watch the grid rebuild.</p>
+
+    <div class="card mt">
+      <div class="sheetbar">
+        <div class="field"><label for="items">Items</label>
+          <input id="items" type="range" min="1" max="100" value="50"></div>
+        <div class="field"><label for="itemsn">Count</label>
+          <input id="itemsn" type="number" min="1" max="100" value="50" style="width:84px"></div>
+        <div class="field"><label for="paper">Paper</label>
+          <select id="paper">
+            <option value="a4">A4, 210 by 297</option>
+            <option value="short">Short bond, 8.5 by 11</option>
+            <option value="long">Long bond, 8.5 by 13</option>
+          </select></div>
+        <div class="field"><label for="fill">Shade some answers</label>
+          <select id="fill"><option value="0">Blank sheet</option><option value="1" selected>Filled in</option></select></div>
+      </div>
+      <div class="readout" id="geo"></div>
+      <div class="stageview mt"><div class="sheetscale" id="stage"></div></div>
+    </div>
+
+    <div class="grid g2 mt">
+      <div class="card">
+        <h3 style="font-size:16px">What is printed on it, and why</h3>
+        <table class="t7" style="margin-top:10px">
+          <tr><td style="width:148px"><b>Four corner squares</b></td><td class="note">10 mm, inset 8 mm. The top left one carries a 4 mm white hole, which is what resolves all four rotations, so an upside down paper still reads.</td></tr>
+          <tr><td><b>Timing marks</b></td><td class="note">One per answer row, down the left edge, so a curled, folded or tired photocopy is corrected row by row after the global warp.</td></tr>
+          <tr><td><b>Exam QR</b></td><td class="note">Carries form, paper, item count and geometry version. A sheet whose code does not match the open exam is refused, never read against the wrong grid.</td></tr>
+          <tr><td><b>50 mm bar</b></td><td class="note">Printed at Fit to page instead of Actual size, it measures short. That is the single most common user error in this category.</td></tr>
+          <tr><td><b>Exact item count</b></td><td class="note">A 60 item exam prints items 1 to 60. No padded form, no wasted ink, no confusion about where to stop.</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px">Why one file holds every coordinate</h3>
+        <p class="note" style="margin-top:10px">The printer draws the sheet from the geometry. The scanner finds the
+          bubbles with the same geometry. If those two ever drifted apart the app would hand back confident, wrong
+          scores, and no amount of good computer vision would catch it.</p>
+        <p class="note">So they are not two files. A self check runs over three paper sizes and fourteen item counts
+          before anything else in the build, and it refuses a layout where a bubble leaves the safe area, two rows
+          touch, the timing marks run into the grid, or the calibration bar collides with the last row.</p>
+        <p class="note" style="margin-bottom:0">That check already earned its place. It caught the ruler overlapping
+          the grid on short bond, which is eighteen millimetres shorter than A4. The row pitch now tightens to fit
+          the paper and throws an honest error when it cannot.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PIPELINE ======================= -->
+<section id="read">
+  <div class="wrap">
+    <div class="eyebrow">Module D</div>
+    <h2>How one paper is read</h2>
+    <p class="intro">No OpenCV, no wasm, no library. Detection runs on a downscaled copy at 800 pixels wide,
+      and sampling always reads the original pixels. That split is the whole performance trick, and it is why
+      a browser is fast enough.</p>
+
+    <div class="pipe mt" id="pipe"></div>
+    <p class="note mt">Roughly seventy milliseconds on a mid range phone, which is a hands free scanner at three
+      to five papers a second. Nobody needs thirty.</p>
+  </div>
+</section>
+
+<!-- ======================= THE RULE ======================= -->
+<section id="rule">
+  <div class="wrap">
+    <div class="eyebrow">The non negotiable</div>
+    <h2>The engine never guesses</h2>
+
+    <div class="rule-callout mt">
+      <h3>A silently wrong grade is the only unrecoverable failure in this product.</h3>
+      <p style="margin-bottom:0; color:var(--ink-2)">A teacher who finds one wrong score uninstalls the app and tells
+        the staff room. So a bubble the engine cannot read confidently is flagged and handed back to the human,
+        every single time. Slower and honest beats fast and occasionally wrong.</p>
+    </div>
+
+    <div class="card mt">
+      <h3 style="font-size:16px">Two thresholds, never one</h3>
+      <p class="note">Drag the shading and watch the verdict. The middle band is not a coin toss, it is a question
+        for the teacher. Erased marks need no special handling, they read light and patchy and fall below the floor
+        on their own.</p>
+
+      <div style="display:flex; gap:26px; align-items:center; flex-wrap:wrap; margin-top:18px">
+        <div class="bubdemo"><i id="bubfill"></i><span id="bublabel" style="position:relative">B</span></div>
+        <div style="flex:1 1 320px">
+          <input id="fillr" type="range" min="0" max="100" value="68" style="width:100%">
+          <div class="band mt" style="margin-top:12px" id="bandbox">
+            <div class="zone z-blank" style="left:0;width:16%">BLANK</div>
+            <div class="zone z-flag" style="left:16%;width:26%">FLAGGED</div>
+            <div class="zone z-mark" style="left:42%;width:58%">MARKED</div>
+            <div class="needle" id="needle" style="left:68%"></div>
+          </div>
+          <div class="readout" style="margin-top:10px" id="fillread"></div>
+        </div>
+      </div>
+
+      <div class="verdict v-mark" id="verdict">
+        <span class="ic"><span>&#10003;</span></span>
+        <span id="verdicttext">Marked</span>
+      </div>
+    </div>
+
+    <div class="grid g3 mt">
+      <div class="card"><h3 style="font-size:15px">Flagged, faint</h3><p class="note" style="margin:6px 0 0">A real mark, too light to assert. Common with a hard pencil on a third generation photocopy.</p></div>
+      <div class="card"><h3 style="font-size:15px">Flagged, two marks</h3><p class="note" style="margin:6px 0 0">Two options both above the ceiling. The teacher rules on it, the app never picks the darker one.</p></div>
+      <div class="card"><h3 style="font-size:15px">Flagged, too close</h3><p class="note" style="margin:6px 0 0">A winner that does not clearly beat the runner up. Usually an incomplete erasure.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= OUTPUT ======================= -->
+<section id="output">
+  <div class="wrap">
+    <div class="eyebrow">Module E</div>
+    <h2>What the teacher actually gets</h2>
+    <p class="intro">This is the part that earns money, and the part neither competitor's free tier touches.
+      The checking is the habit. The paperwork is the value.</p>
+
+    <div class="grid g2 mt">
+
+      <div class="card">
+        <h3 style="font-size:16px; margin-bottom:4px">Item analysis</h3>
+        <p class="note" style="margin-bottom:14px">Difficulty index per item, with the keep or rework call
+          beside it. Hover any bar.</p>
+        <div class="chart"><svg id="chart1" viewBox="0 0 520 300" role="img"
+          aria-label="Difficulty index for fifteen items, with a retain, revise or reject recommendation on each"></svg></div>
+        <div class="legend">
+          <b><i style="background:var(--st-good)"></i>Retain, sound item</b>
+          <b><i style="background:var(--st-warn)"></i>Revise, check the wording</b>
+          <b><i style="background:var(--st-critical)"></i>Reject, it is not measuring</b>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:16px; margin-bottom:4px">Mean percentage score by section</h3>
+        <p class="note" style="margin-bottom:14px">The figure a school head asks for first, on the DepEd
+          mastery scale. Hover any bar.</p>
+        <div class="chart"><svg id="chart2" viewBox="0 0 520 300" role="img"
+          aria-label="Mean percentage score for six sections, against the seventy five percent mastery line"></svg></div>
+        <p class="note" style="margin:10px 0 0">The dashed line is 75 percent. Below it a competency is counted
+          among the least mastered and is carried into the remediation list.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:16px; margin-bottom:12px">Report card, one per learner</h3>
+        <div class="paper">
+          <div class="ph">
+            <div><b>Third Quarterly Examination</b><br><span>Mathematics 9 · Section Rizal</span></div>
+            <div style="text-align:right"><span>Prepared 2026-12-08</span></div>
+          </div>
+          <dl class="kv">
+            <dt>Learner</dt><dd>Santos, Maria Lourdes B.</dd>
+            <dt>Student No.</dt><dd>14</dd>
+            <dt>Score</dt><dd>38 of 50</dd>
+            <dt>Percentage</dt><dd>76.0</dd>
+            <dt>Mastery</dt><dd>Moving towards mastery</dd>
+          </dl>
+          <h4>Competencies needing work</h4>
+          <table class="t7">
+            <tr><td class="n">G9-T3-W04-1</td><td>Translate a table of values into a variation equation</td><td class="n">2 of 5</td></tr>
+            <tr><td class="n">G9-T3-W04-3</td><td>Solve problems involving inverse variation</td><td class="n">3 of 5</td></tr>
+          </table>
+          <h4>Answers</h4>
+          <p class="ansrow">
+            <span class="ok">1 A</span><span class="ok">2 C</span><span class="bad">3 B</span>
+            <span class="ok">4 D</span><span class="ok">5 A</span><span class="bad">6 B</span>
+            <span class="ok">7 C</span><span class="ok">8 A</span><span class="ok">9 D</span>
+            <span class="ok">10 B</span><span class="more">and 40 more</span></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:16px; margin-bottom:12px">Test report, for the school head</h3>
+        <div class="paper">
+          <div class="ph">
+            <div><b>Test Report and Item Analysis</b><br><span>Mathematics 9 · Third Quarter · 6 sections</span></div>
+            <div style="text-align:right"><span>248 learners</span></div>
+          </div>
+          <dl class="kv">
+            <dt>Mean percentage score</dt><dd>71.4</dd>
+            <dt>Mastery level</dt><dd>Moving towards mastery</dd>
+            <dt>Standard deviation</dt><dd>9.8</dd>
+            <dt>Highest, lowest</dt><dd>49, 17</dd>
+            <dt>Number passing</dt><dd>163 of 248</dd>
+          </dl>
+          <h4>Least mastered competencies</h4>
+          <table class="t7">
+            <tr><td class="n">G9-T3-W04-1</td><td>Translate tables into variation equations</td><td class="n">52.1</td></tr>
+            <tr><td class="n">G9-T3-W04-3</td><td>Solve inverse variation problems</td><td class="n">58.7</td></tr>
+            <tr><td class="n">G9-T3-W03-2</td><td>Apply the laws of radicals</td><td class="n">63.4</td></tr>
+          </table>
+          <div class="sig">
+            <div><div class="ln"></div>Prepared by, subject teacher</div>
+            <div><div class="ln"></div>Noted by, school head</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card mt" style="border-left:4px solid var(--series-3)">
+      <h3 style="font-size:17px">And then the part nobody else does</h3>
+      <p class="note" style="margin:8px 0 0">Every least mastered competency in that report is a live link.
+        Behind <span class="mono">G9-T3-W04-1</span> sits the learning activity sheet that teaches it, the worked
+        example deck, the practice set and a remediation worksheet generated for exactly the learners who missed it.
+        Not written on demand. Already written, already house standard, already verified.</p>
+      <p class="note" style="margin:10px 0 0">That is Module F, and it is the only part of this system a competitor
+        cannot copy in under a year, because it is not software. It is a library of documents, decks and
+        competency tagged item sets that took a year of generation to build.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DATA ======================= -->
+<section id="data">
+  <div class="wrap">
+    <div class="eyebrow">Under the hood</div>
+    <h2>Nine tables, and three things that are never stored</h2>
+    <p class="intro">Shaped so that the school and division roll up, which is the part of the market nobody
+      currently serves, needs no migration when it arrives.</p>
+
+    <div class="grid g2 mt">
+      <div class="card"><table class="t7" id="tables"></table></div>
+      <div class="card">
+        <h3 style="font-size:16px">Derived, never stored</h3>
+        <p class="note" style="margin-top:8px"><b>Scores. Mean percentage score. Item statistics.</b></p>
+        <p class="note">All three are computed from the stored responses every time they are shown. That is not a
+          performance decision, it is what makes the regrade work.</p>
+        <p class="note">A teacher fixes a wrong answer key and every paper already scanned is correct again
+          immediately, with nothing to rescan and no stale figure left behind in a report. TsekMo does this and
+          it is one of the genuinely good decisions in their product.</p>
+        <h3 style="font-size:16px; margin-top:20px">Where the competencies come from</h3>
+        <p class="note" style="margin-top:8px">The <span class="mono">competency</span> table is seeded from the
+          verified book of work, five grades, forty one weeks, ninety competencies, in DepEd's own wording.
+          A teacher picks from a list. Nobody free types a competency code, which is exactly why ZipGrade's
+          free form tags cannot roll up to anything a school head would accept.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MONEY ======================= -->
+<section id="money">
+  <div class="wrap">
+    <div class="eyebrow">The model</div>
+    <h2>Free does the checking. Paid does the paperwork.</h2>
+    <p class="intro">Scanning is never capped. Capping the scan kills the habit, and the habit is the distribution.
+      A teacher checks three hundred papers free every quarter and pays the first time a report is due, which is
+      the moment the product is worth money.</p>
+
+    <table class="tiers mt" id="tiers"></table>
+
+    <div class="grid g3 mt">
+      <div class="card"><h3 style="font-size:15px">Why not a 24 hour trial</h3><p class="note" style="margin:6px 0 0">TsekMo's trial cannot cover one quarterly exam cycle, and that cycle is the only trial that could ever convince this buyer.</p></div>
+      <div class="card"><h3 style="font-size:15px">Why not per phone</h3><p class="note" style="margin:6px 0 0">A lifetime licence tied to one handset punishes the teacher who changes phones, and caps revenue at one payment against lifetime support.</p></div>
+      <div class="card"><h3 style="font-size:15px">Why a link, not an APK</h3><p class="note" style="margin:6px 0 0">Philippine teachers share things by pasting links into group chats. A URL is native to that. A sideloaded file is friction at every single install.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= BUILD ======================= -->
+<section id="build">
+  <div class="wrap">
+    <div class="eyebrow">Order of work</div>
+    <h2>Six milestones, and one of them has no deadline</h2>
+    <p class="intro">Milestone Gate does not end on a date. It ends when the numbers hold, because everything
+      downstream is worthless if the engine is quietly wrong.</p>
+
+    <ol class="ms mt" id="miles"></ol>
+
+    <div class="card mt" style="border-left:4px solid var(--st-critical)">
+      <h3 style="font-size:17px">The gate</h3>
+      <div class="grid g2" style="margin-top:12px">
+        <div>
+          <table class="t7">
+            <tr><td>Correct per asserted bubble</td><td class="n" style="text-align:right"><b>99.5 percent</b></td><td class="note" style="text-align:right">negotiable</td></tr>
+            <tr><td>Silent errors</td><td class="n" style="text-align:right"><b>zero</b></td><td class="note" style="text-align:right; color:var(--red)"><b>not negotiable</b></td></tr>
+            <tr><td>Sheets that will not read at all</td><td class="n" style="text-align:right"><b>under 2 percent</b></td><td class="note" style="text-align:right">negotiable</td></tr>
+          </table>
+        </div>
+        <div>
+          <p class="note" style="margin:0">A bubble read wrong and <b>flagged</b> is not an error. It is the design
+            working. Only a bubble read wrong and <b>asserted</b> counts.</p>
+          <p class="note">Five hundred photographs. One hundred sheets filled in badly on purpose, shot five ways
+            each, a third of them photocopies of photocopies. Hand keyed, committed, and run on every push so the
+            number can never quietly slide.</p>
+          <p class="note" style="margin-bottom:0">Tune the thresholds and the sheet until both hold. Never tune by
+            loosening the gate.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <h3 style="font-size:17px">The next concrete thing is not code</h3>
+      <p class="note" style="margin:8px 0 0">Print the sheet on the worst photocopier you can reach. Fill it in ten
+        ways including badly. Photograph it in bad light with a mid range phone. Those photographs become the
+        accuracy gate, and the accuracy gate is the product.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0"><b>EduForge Check</b>, system overview. Generated 2026-12-08.</p>
+    <p style="margin:4px 0 0">One file, no server, no network. Everything on this page runs locally in your browser.
+      The sheet above is rendered live from the same geometry the scanner uses.</p>
+    <p style="margin:4px 0 0">This project is self contained and touches nothing in the LAS material library.</p>
+  </div>
+</footer>
+
+<script>
+/* ===========================================================================
+   Inlined from docs/js/sheet/geometry.js so this page needs no server.
+   The repository version is authoritative. Keep them in step.
+   =========================================================================== */
+var PAPER={a4:{w:210,h:297,label:'A4'},short:{w:216,h:279,label:'Short bond, 8.5 by 11'},long:{w:216,h:330,label:'Long bond, 8.5 by 13'}};
+var FIDUCIAL={size:10,inset:8,hole:4}, TIMING={x:20,w:5,h:3};
+var MARGIN={left:28,right:22,top:22,bottom:22}, HEADER_H=50, RULER_RESERVE=10, ROW_CLEARANCE=2.4;
+var FORMS={
+  f20:{items:20,cols:2,options:5,rowPitch:8.0,optPitch:7.5,bubble:4.4,numW:10,gutter:16},
+  f30:{items:30,cols:2,options:5,rowPitch:7.5,optPitch:7.5,bubble:4.4,numW:10,gutter:16},
+  f50:{items:50,cols:2,options:5,rowPitch:7.0,optPitch:7.0,bubble:4.2,numW:9,gutter:16},
+  f100:{items:100,cols:4,options:4,rowPitch:7.0,optPitch:6.5,bubble:4.0,numW:7,gutter:8}
+};
+var OPTION_LABELS=['A','B','C','D','E'], GEOMETRY_VERSION=1;
+
+function formFor(n){var k=['f20','f30','f50','f100'];for(var i=0;i<k.length;i++){if(n<=FORMS[k[i]].items)return k[i];}throw new Error('No form holds '+n+' items.');}
+
+function layout(o){
+  var n=o.itemCount, page=PAPER[o.paper||'a4'], fk=o.form||formFor(n), f=FORMS[fk];
+  if(n>f.items) throw new Error('Form '+fk+' holds '+f.items+' items.');
+  var c=FIDUCIAL.inset+FIDUCIAL.size/2;
+  var fiducials=[
+    {id:'tl',x:c,y:c,size:FIDUCIAL.size,hole:FIDUCIAL.hole},
+    {id:'tr',x:page.w-c,y:c,size:FIDUCIAL.size,hole:0},
+    {id:'bl',x:c,y:page.h-c,size:FIDUCIAL.size,hole:0},
+    {id:'br',x:page.w-c,y:page.h-c,size:FIDUCIAL.size,hole:0}];
+  var rows=Math.ceil(f.items/f.cols), colW=f.numW+f.options*f.optPitch;
+  var gridW=f.cols*colW+(f.cols-1)*f.gutter, contentW=page.w-MARGIN.left-MARGIN.right;
+  if(gridW>contentW+0.01) throw new Error('Grid too wide for the paper.');
+  var gridLeft=MARGIN.left+(contentW-gridW)/2, gridTop=MARGIN.top+HEADER_H+6;
+  var availH=page.h-gridTop-MARGIN.bottom-RULER_RESERVE;
+  var rowPitch=Math.min(f.rowPitch,availH/rows), floor=f.bubble+ROW_CLEARANCE;
+  if(rowPitch<floor) throw new Error(n+' items will not fit on '+page.label+'.');
+
+  var bubbles=[], itemAnchors=[];
+  for(var i=1;i<=n;i++){
+    var idx=i-1, col=Math.floor(idx/rows), row=idx%rows;
+    var x0=gridLeft+col*(colW+f.gutter), y=gridTop+row*rowPitch+rowPitch/2;
+    itemAnchors.push({item:i,row:row,col:col,labelX:x0,y:y});
+    for(var op=0;op<f.options;op++){
+      bubbles.push({item:i,option:OPTION_LABELS[op],optionIndex:op,row:row,col:col,
+        x:x0+f.numW+f.optPitch*(op+0.5),y:y,r:f.bubble/2});
+    }
+  }
+  var seen={},occ=[];
+  itemAnchors.forEach(function(a){if(!seen[a.row]){seen[a.row]=1;occ.push(a.row);}});
+  occ.sort(function(a,b){return a-b});
+  var timing=occ.map(function(row){return {row:row,x:TIMING.x,y:gridTop+row*rowPitch+rowPitch/2,w:TIMING.w,h:TIMING.h};});
+
+  var headTop=MARGIN.top, qrSize=20;
+  var qr={x:page.w-MARGIN.right-qrSize,y:headTop,size:qrSize};
+  var idBubble=4.0,idPitch=6.4,idLeft=MARGIN.left+22,idTop=headTop+31,idBubbles=[];
+  ['tens','units'].forEach(function(d,di){for(var v=0;v<=9;v++){
+    idBubbles.push({digit:d,value:v,x:idLeft+idPitch*(v+0.5),y:idTop+di*7+3.5,r:idBubble/2});}});
+  var setLeft=idLeft+idPitch*10+18;
+  var setBubbles=['A','B','C','D'].map(function(s,i){return {set:s,x:setLeft+idPitch*(i+0.5),y:idTop+7,r:idBubble/2};});
+  var ruler={x:MARGIN.left,y:page.h-MARGIN.bottom-6,len:50,tick:2.5};
+
+  return {formKey:fk,paper:o.paper||'a4',page:page,itemCount:n,
+    form:{options:f.options,cols:f.cols,rows:rows,rowPitch:rowPitch,optPitch:f.optPitch,bubble:f.bubble,
+          numW:f.numW,colW:colW,gridW:gridW,gridLeft:gridLeft,gridTop:gridTop},
+    margin:MARGIN,fiducials:fiducials,timing:timing,bubbles:bubbles,itemAnchors:itemAnchors,
+    idBubbles:idBubbles,setBubbles:setBubbles,qr:qr,ruler:ruler};
+}
+function geometryKey(g){return g.formKey+'.'+g.paper+'.'+g.itemCount+'.'+GEOMETRY_VERSION;}
+
+/* ---- renderer, mirrors docs/js/sheet/render.js ---- */
+function mmv(v){return (Math.round(v*1000)/1000)+'mm';}
+function bx(cls,x,y,w,h){return '<div class="'+cls+'" style="left:'+mmv(x)+';top:'+mmv(y)+';width:'+mmv(w)+';height:'+mmv(h)+'"></div>';}
+function tx(cls,x,y,w,h,s){return '<div class="t '+cls+'" style="left:'+mmv(x)+';top:'+mmv(y)+';width:'+mmv(w)+';height:'+mmv(h)+'">'+esc(s)+'</div>';}
+function bb(cx,cy,r,label,extra){var d=r*2;return '<div class="bub '+(extra||'')+'" style="left:'+mmv(cx-r)+';top:'+mmv(cy-r)+';width:'+mmv(d)+';height:'+mmv(d)+'">'+esc(label)+'</div>';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function renderSheet(opts){
+  var g=layout(opts), p=[], m=g.margin, top=m.top, i;
+  for(i=0;i<g.fiducials.length;i++){var f=g.fiducials[i], s=f.size;
+    p.push(bx('fid',f.x-s/2,f.y-s/2,s,s));
+    if(f.hole) p.push(bx('fid-hole',f.x-f.hole/2,f.y-f.hole/2,f.hole,f.hole));}
+  g.timing.forEach(function(t){p.push(bx('tick',t.x,t.y-t.h/2,t.w,t.h));});
+
+  p.push(tx('ttl',m.left,top,g.page.w-m.left-m.right-g.qr.size-6,7,opts.exam||'Third Quarterly Examination'));
+  p.push(tx('sub',m.left,top+7.5,120,5,'Mathematics 9 · Section Rizal'));
+  p.push(tx('lbl',m.left,top+14.5,16,5,'Name'));
+  p.push(bx('rule',m.left+16,top+19,92,0.35));
+  p.push(tx('lbl',m.left+112,top+14.5,18,5,'Section'));
+  p.push(bx('rule',m.left+130,top+19,40,0.35));
+  p.push(tx('lbl',m.left,top+26,24,5,'Student No.'));
+
+  var tens=g.idBubbles.filter(function(b){return b.digit==='tens';});
+  var units=g.idBubbles.filter(function(b){return b.digit==='units';});
+  p.push(tx('tiny',m.left,tens[0].y-2,20,4,'Tens'));
+  p.push(tx('tiny',m.left,units[0].y-2,20,4,'Units'));
+  g.idBubbles.forEach(function(b){
+    var on=opts.shade&&((b.digit==='tens'&&b.value===1)||(b.digit==='units'&&b.value===4));
+    p.push(bb(b.x,b.y,b.r,String(b.value),on?'shade':''));});
+  p.push(tx('lbl',g.setBubbles[0].x-14,g.setBubbles[0].y-9,12,5,'Set'));
+  g.setBubbles.forEach(function(b){p.push(bb(b.x,b.y,b.r,b.set,opts.shade&&b.set==='A'?'shade':''));});
+
+  p.push(bx('qr-ph',g.qr.x,g.qr.y,g.qr.size,g.qr.size));
+  p.push(tx('tiny c',g.qr.x,g.qr.y+g.qr.size/2-2,g.qr.size,4,geometryKey(g)));
+
+  var opts2=OPTION_LABELS.slice(0,g.form.options), done={};
+  g.itemAnchors.forEach(function(a){
+    if(!done[a.col]){done[a.col]=1;
+      opts2.forEach(function(o,ix){
+        p.push(tx('opthead',a.labelX+g.form.numW+g.form.optPitch*ix,g.form.gridTop-4.6,g.form.optPitch,4,o));});}
+    p.push(tx('num',a.labelX,a.y-2.4,g.form.numW-1.5,5,String(a.item)));});
+
+  g.bubbles.forEach(function(b){
+    var on=opts.shade&&(b.optionIndex===((b.item*7+3)%g.form.options))&&(b.item%9!==0);
+    p.push(bb(b.x,b.y,b.r,b.option,on?'shade':''));});
+
+  var r=g.ruler;
+  p.push(bx('rulerbar',r.x,r.y,r.len,0.5));
+  for(i=0;i<=5;i++) p.push(bx('rulertick',r.x+i*10,r.y-r.tick,0.5,r.tick));
+  p.push(tx('tiny',r.x+r.len+3,r.y-3.5,76,4,'This bar is exactly 50 mm. Print at Actual size, never Fit to page.'));
+  p.push(tx('tiny r',g.page.w-m.right-70,r.y-3.5,70,4,g.formKey+' · '+g.itemCount+' items · v'+GEOMETRY_VERSION));
+
+  return {html:'<div class="sheet" style="width:'+mmv(g.page.w)+';height:'+mmv(g.page.h)+'">'+p.join('')+'</div>',geometry:g};
+}
+
+/* ======================= page content ======================= */
+var MODULES=[
+ {k:'A',n:'Curriculum spine',s:'built',d:'Grade, term, week, strand and competency, verbatim from the verified book of work. Picked from a list, never free typed. Five grades, forty one weeks, ninety competencies.'},
+ {k:'B',n:'Item bank and test builder',s:'later',d:'Items tagged to competency, Bloom level and PISA process. Build a paper from the bank, or type your own. The table of specifications falls out of the tagging.'},
+ {k:'C',n:'Answer sheet',s:'built',d:'Print ready at exact millimetres for any item count on A4, short or long bond. Corner markers, timing marks, exam code and a calibration bar.'},
+ {k:'D',n:'Checker',s:'built',d:'Offline camera reading. Hands free, batch from photographs, orientation independent, and it never guesses an unclear mark.'},
+ {k:'E',n:'Reports',s:'next',d:'Mean percentage score, mastery band, difficulty and discrimination, distractor analysis, least mastered list, two signed PDFs and an Excel workbook.'},
+ {k:'F',n:'Remediation and materials',s:'later',d:'A failed competency opens onto the activity sheet, the worked example deck and the practice set that teach it, plus a worksheet for exactly the learners who missed it.'},
+ {k:'G',n:'School roll up',s:'later',d:'Section, grade level, school and division consolidation for the head teacher and the division office. The part of this market nobody currently serves.'}
+];
+var STATE={built:['built','Engine written'],next:['next','Next up'],later:['later','Later phase']};
+document.getElementById('modcards').innerHTML=MODULES.map(function(m){
+  var st=STATE[m.s];
+  return '<div class="card mod '+(m.s==='built'?'built':m.s==='next'?'next':'')+'">'+
+    '<div class="letter">MODULE '+m.k+'</div><h3>'+m.n+'</h3><p>'+m.d+'</p>'+
+    '<span class="tag '+st[0]+'"><i class="dot"></i>'+st[1]+'</span></div>';}).join('');
+
+var STAGES=[
+ ['Downscale','box filter to 800 pixels wide, for detection only',5],
+ ['Grayscale','one pass over the pixels, integer weights',5],
+ ['Threshold','integral image, local mean minus a delta',15],
+ ['Blobs','two pass connected components with union find',20],
+ ['Find markers','square and solid filter, then the four extremes',2],
+ ['Orientation','the white hole says which corner is the top left',1],
+ ['Homography','four point solve, eight by eight, by elimination',1],
+ ['Timing','each row corrected by its own edge mark',6],
+ ['Sample','ink disc against a paper ring, at full resolution',20],
+ ['Classify','two thresholds, and flag everything between them',1]
+];
+var MAXMS=Math.max.apply(null,STAGES.map(function(s){return s[2];}));
+document.getElementById('pipe').innerHTML=STAGES.map(function(s,i){
+  return '<div class="step'+(s[2]>=15?' big':'')+'">'+
+    '<div class="n">'+String(i+1).padStart(2,'0')+'</div>'+
+    '<div class="nm">'+s[0]+'<small>'+s[1]+'</small></div>'+
+    '<div class="bar"><i style="width:'+(s[2]/MAXMS*100).toFixed(0)+'%"></i></div>'+
+    '<div class="res">'+s[2]+' ms</div></div>';}).join('');
+
+var TABLES=[
+ ['teacher','name, school, licence state'],
+ ['school','name, division, district'],
+ ['klass','grade, section, subject, school year, term'],
+ ['learner','LRN, name, student number, sex'],
+ ['competency','grade, term, week, strand, code, text'],
+ ['exam','title, term, item count, form, sets, sections'],
+ ['item','number, type, key, points, bonus, competency'],
+ ['sheet','learner, set, image, scanned at, confidence'],
+ ['response','item, raw fill, resolved mark, flagged']
+];
+document.getElementById('tables').innerHTML='<tr><th>Table</th><th>Holds</th></tr>'+
+ TABLES.map(function(t){return '<tr><td class="n"><b>'+t[0]+'</b></td><td class="note">'+t[1]+'</td></tr>';}).join('');
+
+var TIERS=[
+ ['Scanning, any number of papers',1,1],['Classes and exams, no limit',1,1],
+ ['Scores and class list',1,1],['Mean percentage score and mastery band',1,1],
+ ['Difficulty, discrimination, keep or rework',0,1],['Distractor analysis',0,1],
+ ['Competency mapping and least mastered list',0,1],['Report card PDF',0,1],
+ ['Test report PDF with signatories',0,1],['Excel workbook',0,1],
+ ['Remediation materials',0,1]
+];
+document.getElementById('tiers').innerHTML=
+ '<thead><tr><th>Capability</th><th>Free, forever</th><th>Paid</th></tr></thead><tbody>'+
+ TIERS.map(function(t){
+   return '<tr><td>'+t[0]+'</td>'+
+     '<td class="'+(t[1]?'yes':'no')+'">'+(t[1]?'&#10003;':'&ndash;')+'</td>'+
+     '<td class="yes">&#10003;</td></tr>';}).join('')+'</tbody>';
+
+var MILES=[
+ ['Paper','sheet and engine, nothing else','built'],
+ ['Gate','500 abused sheets, hand keyed, wired into the build','next'],
+ ['Shell','storage, classes, exams, keys, the regrade','later'],
+ ['Capture','camera loop, batch import, code match, tap to correct','later'],
+ ['Paperwork','the reports, the two PDFs, the workbook','later'],
+ ['Ship','installable, offline, backup, licence','later']
+];
+document.getElementById('miles').innerHTML=MILES.map(function(m){
+  var st=STATE[m[2]];
+  return '<li><div class="ms-n">'+m[0]+'</div><div class="ms-d">'+m[1]+'</div>'+
+   '<div class="ms-s"><span class="tag '+st[0]+'" style="margin:0"><i class="dot"></i>'+
+   (m[2]==='built'?'Done':m[2]==='next'?'Next':'Queued')+'</span></div></li>';}).join('');
+
+/* ---- sheet viewer ---- */
+var $=function(id){return document.getElementById(id);};
+function drawSheet(){
+  var n=Math.max(1,Math.min(100,parseInt($('itemsn').value||'50',10)));
+  try{
+    var r=renderSheet({itemCount:n,paper:$('paper').value,shade:$('fill').value==='1'});
+    $('stage').innerHTML=r.html;
+    var g=r.geometry;
+    var pxPerMm=document.getElementById('stage').firstChild.offsetWidth/g.page.w;
+    var avail=document.querySelector('.stageview').clientWidth-36;
+    var sc=Math.min(1,avail/(g.page.w*pxPerMm));
+    $('stage').style.transform='scale('+sc+')';
+    document.querySelector('.stageview').style.height=(g.page.h*pxPerMm*sc+36)+'px';
+    $('geo').textContent=geometryKey(g)+'  ·  '+g.form.cols+' columns of '+g.form.rows+' rows'+
+      '  ·  '+g.bubbles.length+' bubbles  ·  '+g.timing.length+' timing marks'+
+      '  ·  row pitch '+g.form.rowPitch.toFixed(2)+' mm  ·  grid '+g.form.gridW.toFixed(1)+' mm wide';
+  }catch(e){ $('geo').textContent=e.message; $('stage').innerHTML=''; }
+}
+$('items').addEventListener('input',function(){$('itemsn').value=this.value;drawSheet();});
+$('itemsn').addEventListener('input',function(){$('items').value=this.value;drawSheet();});
+$('paper').addEventListener('change',drawSheet);
+$('fill').addEventListener('change',drawSheet);
+window.addEventListener('resize',drawSheet);
+
+/* ---- threshold demo ---- */
+var LOW=0.16, HIGH=0.42;
+function drawFill(){
+  var v=parseInt($('fillr').value,10)/100;
+  $('needle').style.left=(v*100)+'%';
+  $('bubfill').style.transform='scale('+Math.sqrt(v).toFixed(3)+')';
+  $('bubfill').style.opacity=v<0.02?0:1;
+  $('bublabel').style.color=v>0.5?'#fff':'#111';
+  $('fillread').textContent='fill ratio '+v.toFixed(2)+'   ·   floor '+LOW.toFixed(2)+'   ·   ceiling '+HIGH.toFixed(2);
+  var v2=$('verdict'), t=$('verdicttext');
+  if(v>=HIGH){v2.className='verdict v-mark'; t.textContent='Marked. The answer is recorded as B.';
+    v2.querySelector('.ic span').innerHTML='&#10003;';}
+  else if(v<LOW){v2.className='verdict v-blank'; t.textContent='Blank. The learner left this item empty.';
+    v2.querySelector('.ic span').innerHTML='&ndash;';}
+  else{v2.className='verdict v-flag'; t.textContent='Flagged. Too faint to assert, so the teacher is asked. Nothing is guessed.';
+    v2.querySelector('.ic span').innerHTML='!';}
+}
+$('fillr').addEventListener('input',drawFill);
+
+/* ---- charts ---- */
+var TIP=$('tip');
+function tipOn(e,title,body){TIP.innerHTML='<b>'+title+'</b>'+body;TIP.style.opacity='1';tipMove(e);}
+function tipMove(e){TIP.style.left=Math.min(window.innerWidth-240,e.clientX+14)+'px';TIP.style.top=(e.clientY+16)+'px';}
+function tipOff(){TIP.style.opacity='0';}
+
+var ITEMS=[
+ [1,.92,'keep'],[2,.78,'keep'],[3,.71,'keep'],[4,.64,'keep'],[5,.55,'keep'],
+ [6,.48,'keep'],[7,.44,'revise'],[8,.39,'revise'],[9,.52,'keep'],[10,.33,'revise'],
+ [11,.61,'keep'],[12,.21,'reject'],[13,.29,'revise'],[14,.17,'reject'],[15,.58,'keep']
+];
+var VERD={keep:['#0aac23','Retain','the item discriminates well'],
+          revise:['#fbb315','Revise','check the wording or the distractors'],
+          reject:['#dc3c3d','Reject','it is not measuring the competency']};
+(function(){
+  var W=520,H=300,L=34,R=12,T=10,B=28,n=ITEMS.length;
+  var pw=W-L-R, ph=H-T-B, bw=pw/n, s=[];
+  for(var gy=0;gy<=4;gy++){var y=T+ph-ph*(gy/4);
+    s.push('<line class="gridline" x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'"/>');
+    s.push('<text class="axis" x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end">'+(gy*25)+'</text>');}
+  ITEMS.forEach(function(it,i){
+    var h=ph*it[1], x=L+i*bw+2, y=T+ph-h, c=VERD[it[2]][0];
+    s.push('<rect data-i="'+i+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw-4).toFixed(1)+
+           '" height="'+h.toFixed(1)+'" rx="4" fill="'+c+'"/>');
+    s.push('<text class="axis" x="'+(x+(bw-4)/2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle">'+it[0]+'</text>');});
+  s.push('<text class="axis" x="'+L+'" y="'+(T-1)+'" text-anchor="start" style="font-size:10px">percent correct</text>');
+  var svg=$('chart1'); svg.innerHTML=s.join('');
+  svg.querySelectorAll('rect').forEach(function(r){
+    r.style.cursor='pointer';
+    r.addEventListener('mouseenter',function(e){var it=ITEMS[+r.dataset.i],v=VERD[it[2]];
+      tipOn(e,'Item '+it[0],Math.round(it[1]*100)+' percent correct<br>'+v[1]+', '+v[2]);});
+    r.addEventListener('mousemove',tipMove); r.addEventListener('mouseleave',tipOff);});
+})();
+
+var SECTIONS=[['Rizal',78.2],['Mabini',71.4],['Bonifacio',68.9],['Luna',74.6],['Jacinto',63.1],['Aguinaldo',72.8]];
+(function(){
+  var W=520,H=300,L=78,R=38,T=12,B=26,n=SECTIONS.length;
+  var pw=W-L-R, ph=H-T-B, bh=ph/n, s=[];
+  var x75=L+pw*(75/100);
+  SECTIONS.forEach(function(sec,i){
+    var w=pw*(sec[1]/100), y=T+i*bh+3, h=bh-6;
+    s.push('<text class="vlabel" x="'+(L-9)+'" y="'+(y+h/2+4)+'" text-anchor="end">'+sec[0]+'</text>');
+    s.push('<rect data-i="'+i+'" x="'+L+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+
+           '" rx="4" fill="#257de0"/>');
+    s.push('<text class="vlabel" x="'+(L+w+8).toFixed(1)+'" y="'+(y+h/2+4)+'">'+sec[1].toFixed(1)+'</text>');});
+  s.push('<line x1="'+x75.toFixed(1)+'" y1="'+(T-4)+'" x2="'+x75.toFixed(1)+'" y2="'+(T+ph+2)+
+         '" stroke="#6b7684" stroke-width="1.5" stroke-dasharray="4 4"/>');
+  s.push('<text class="axis" x="'+(x75+5).toFixed(1)+'" y="'+(H-10)+'">75, mastery</text>');
+  var svg=$('chart2'); svg.innerHTML=s.join('');
+  svg.querySelectorAll('rect').forEach(function(r){
+    r.style.cursor='pointer';
+    r.addEventListener('mouseenter',function(e){var sec=SECTIONS[+r.dataset.i];
+      tipOn(e,'Section '+sec[0],'Mean percentage score '+sec[1].toFixed(1)+'<br>'+
+        (sec[1]>=75?'At mastery':'Below the 75 mastery line'));});
+    r.addEventListener('mousemove',tipMove); r.addEventListener('mouseleave',tipOff);});
+})();
+
+/* ---- nav highlight ---- */
+var links=[].slice.call(document.querySelectorAll('#nav a'));
+var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+function spy(){
+  var y=window.scrollY+90, best=0;
+  secs.forEach(function(s,i){if(s&&s.offsetTop<=y)best=i;});
+  links.forEach(function(a,i){a.className=i===best?'on':'';});
+}
+window.addEventListener('scroll',spy,{passive:true});
+
+drawSheet(); drawFill(); spy();
+</script>
+</body>
+</html>
