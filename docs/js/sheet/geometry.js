@@ -161,7 +161,7 @@ export function layout({ itemCount, paper = 'a4', form = null }) {
   const idBubble = 4.0;
   const idPitch = 6.4;
   const idLeft = MARGIN.left + 22;
-  const idTop = headTop + 26;
+  const idTop = headTop + 31;
   const idBubbles = [];
   ['tens', 'units'].forEach((digit, d) => {
     for (let v = 0; v <= 9; v++) {
