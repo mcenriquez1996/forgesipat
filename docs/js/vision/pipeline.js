@@ -15,6 +15,7 @@ import { solveHomography, reprojectionError, project } from './homography.js';
 import { refineRows } from './timing.js';
 import { sampleAll } from './sample.js';
 import { classifySheet, summarise, DEFAULTS } from './classify.js';
+import { readIdentity } from './identity.js';
 import { layout } from '../sheet/geometry.js';
 
 export const DETECT_WIDTH = 800;
@@ -39,7 +40,7 @@ export function readSheet(imageData, { itemCount, paper = 'a4', form = null, thr
   const bin = adaptiveThreshold(small);
   const tThresh = now();
 
-  const fid = findFiducials(bin, small.w, small.h);
+  const fid = findFiducials(bin, small.w, small.h, small);
   const tFid = now();
   if (!fid.ok) {
     return { ok: false, stage: 'fiducials', reason: fid.reason, geometry, timings: { gray: tGray - t0, threshold: tThresh - tGray, fiducials: tFid - tThresh } };
@@ -79,6 +80,7 @@ export function readSheet(imageData, { itemCount, paper = 'a4', form = null, thr
 
   const results = classifySheet(samples, thresholds);
   const summary = summarise(results);
+  const identity = readIdentity(full, H, geometry, mmPerPx, thresholds);
   const tEnd = now();
 
   return {
@@ -93,6 +95,7 @@ export function readSheet(imageData, { itemCount, paper = 'a4', form = null, thr
     scaleCheck,
     results,
     summary,
+    identity,
     samples,
     timings: {
       gray: tGray - t0,

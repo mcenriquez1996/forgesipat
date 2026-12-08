@@ -186,6 +186,11 @@ export function layout({ itemCount, paper = 'a4', form = null }) {
   // Printed at a known 50mm. The app measures it and refuses a sheet that
   // was printed at "Fit to page" instead of "Actual size".
   const ruler = { x: MARGIN.left, y: page.h - MARGIN.bottom - 6, len: 50, tick: 2.5 };
+
+  // Branding slot. Kept STRICTLY inside the fiducial rectangle so it can never
+  // become a geometric corner, and printed light so a photocopier does not turn
+  // it into a blob the detector has to reason about.
+  const logo = { x: MARGIN.left, y: headTop, size: 12 };
   const gridBottom = gridTop + rows * rowPitch;
 
   return {
@@ -202,6 +207,7 @@ export function layout({ itemCount, paper = 'a4', form = null }) {
     setBubbles,
     qr,
     ruler,
+    logo,
     usedRows,
   };
 }
@@ -214,4 +220,4 @@ export function geometryKey(g) {
 
 /** Bump whenever any printed coordinate changes. A scan whose QR carries a
  *  different version is refused rather than read against the wrong grid. */
-export const GEOMETRY_VERSION = 1;
+export const GEOMETRY_VERSION = 2;

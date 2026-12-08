@@ -128,6 +128,9 @@ reads the original pixels. That is the whole performance trick.
 | Sample | ink disc against a paper ring, at full resolution |
 | Classify | two thresholds, flag the middle |
 
+Measured end to end on a 3.9 megapixel synthetic sheet in a desktop browser, **370 to 475 ms**,
+all four rotations, 50 of 50 correct with zero silent errors. Not yet measured on a phone.
+
 ---
 
 ## Milestones

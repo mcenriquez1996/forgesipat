@@ -91,6 +91,21 @@ for (const paper of papers) {
     const order = g.fiducialCentres.map(c => c.id).join(',');
     if (order !== 'tl,tr,bl,br') fail(`${paper} ${n}: fiducial order is ${order}`);
 
+    // the branding slot must sit STRICTLY inside the fiducial rectangle, or a
+    // detector looking for extreme corners could pick it instead of a marker
+    if (g.logo) {
+      const lo = g.logo, bandIn = FIDUCIAL.inset + FIDUCIAL.size;
+      if (lo.x <= bandIn || lo.y <= bandIn ||
+          lo.x + lo.size >= w - bandIn || lo.y + lo.size >= h - bandIn) {
+        fail(`${paper} ${n}: logo at ${lo.x},${lo.y} is not clear of the marker band`);
+      }
+      const corners = g.fiducialCentres;
+      for (const c2 of corners) {
+        const near = Math.hypot(c2.x - (lo.x + lo.size / 2), c2.y - (lo.y + lo.size / 2));
+        if (near < FIDUCIAL.size * 2.5) fail(`${paper} ${n}: logo sits too close to marker ${c2.id}`);
+      }
+    }
+
     // the ruler must sit below the last row and above the bottom markers
     const lastY = Math.max(...g.bubbles.map(b => b.y + b.r));
     if (g.ruler.y <= lastY) fail(`${paper} ${n}: calibration ruler overlaps the answer grid`);

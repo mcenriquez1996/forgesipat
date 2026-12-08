@@ -21,7 +21,8 @@ const round = v => Math.round(v * 1000) / 1000;
  * @param {string} [opts.qrDataUrl] optional pre-rendered QR image
  * @returns {{html: string, geometry: object, key: string}}
  */
-export function renderSheet({ itemCount, paper = 'a4', form = null, header = {}, qrDataUrl = null }) {
+export function renderSheet({ itemCount, paper = 'a4', form = null, header = {},
+                              qrDataUrl = null, logoSrc = 'icons/logo-print.png' }) {
   const g = layout({ itemCount, paper, form });
   const parts = [];
 
@@ -41,9 +42,14 @@ export function renderSheet({ itemCount, paper = 'a4', form = null, header = {},
 
   // --- header ----------------------------------------------------------
   const m = g.margin, top = m.top;
-  parts.push(text('ttl', m.left, top, g.page.w - m.left - m.right - g.qr.size - 6, 7,
+  const tx0 = logoSrc ? g.logo.x + g.logo.size + 3.5 : m.left;
+  if (logoSrc) {
+    parts.push(`<img class="logo" src="${logoSrc}" alt="" style="left:${mm(g.logo.x)};top:${mm(g.logo.y)};`
+      + `width:${mm(g.logo.size)};height:${mm(g.logo.size)}">`);
+  }
+  parts.push(text('ttl', tx0, top, g.page.w - tx0 - m.right - g.qr.size - 6, 7,
     header.exam || 'Answer Sheet'));
-  parts.push(text('sub', m.left, top + 7.5, 120, 5,
+  parts.push(text('sub', tx0, top + 7.5, 120, 5,
     [header.school, header.subject].filter(Boolean).join(' · ')));
 
   parts.push(text('lbl', m.left, top + 14.5, 16, 5, 'Name'));

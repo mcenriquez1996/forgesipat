@@ -52,6 +52,7 @@
 
 /* --- QR and ruler -------------------------------------------------------- */
 .qr        { object-fit: contain; }
+.logo      { object-fit: contain; opacity: .92; }
 .qr-ph     { border: 0.3mm dashed #999; }
 .rulerbar  { background: #000; }
 .rulertick { background: #000; }
