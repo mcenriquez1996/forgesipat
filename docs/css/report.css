@@ -1,0 +1,139 @@
+/* report.css
+   The three documents, on screen and on paper.
+
+   A report is read on a phone and then printed on a school printer that is
+   almost certainly black and white and almost certainly low on toner. So
+   nothing here depends on colour to be understood, every status also carries
+   a word, and the type stays large enough to survive a photocopy.
+*/
+
+.rp{
+  background:#fff; color:#14181d; max-width:760px; margin:0 auto;
+  padding:18px 18px 26px; font-size:13.5px; line-height:1.55;
+}
+.rp h1,.rp h2{margin:0}
+
+/* ---------- heading ---------- */
+.rp-head{display:grid; grid-template-columns:42px 1fr auto; gap:11px; align-items:center;
+  padding-bottom:11px; border-bottom:2px solid #14181d}
+.rp-logo{width:42px; height:42px; border-radius:50%}
+.rp-org b{display:block; font-size:14.5px; font-weight:700; line-height:1.25}
+.rp-org small{display:block; font-size:11.5px; color:#6b7684}
+.rp-meta{text-align:right}
+.rp-meta span{display:block; font-size:11px; color:#6b7684}
+.rp-title{font-size:19px; font-weight:730; margin-top:14px; letter-spacing:-.01em}
+.rp-sub{margin:2px 0 14px; font-size:12.5px; color:#6b7684}
+
+/* ---------- learner strip ---------- */
+.rp-who{display:flex; justify-content:space-between; align-items:center; gap:14px;
+  border:1px solid #dfe4ea; border-radius:10px; padding:12px 14px; margin-bottom:14px}
+.rp-who small{display:block; font-size:10px; font-weight:700; letter-spacing:.05em;
+  text-transform:uppercase; color:#6b7684}
+.rp-who b{display:block; font-size:17px; font-weight:700; line-height:1.25}
+.rp-who span{font-size:11.5px; color:#6b7684}
+.rp-bigscore{text-align:right; display:flex; align-items:center; gap:12px}
+.rp-bigscore b{font-size:26px; font-weight:740; font-variant-numeric:tabular-nums}
+.rp-bigscore b small{font-size:13px; font-weight:600; color:#6b7684; text-transform:none; letter-spacing:0; display:inline}
+.rp-pct{font-size:15px; font-weight:730; padding:5px 11px; border-radius:99px; border:1.5px solid}
+.rp-pct.ok{color:#15663a; border-color:#15663a; background:#e7f3ec}
+.rp-pct.low{color:#8f2222; border-color:#8f2222; background:#fbeceb}
+
+/* ---------- body ---------- */
+.rp-greet{font-weight:650; margin:0 0 9px}
+.rp-p{margin:0 0 8px}
+.rp-sec{margin-top:16px; break-inside:avoid}
+.rp-sec h2{font-size:11.5px; font-weight:740; letter-spacing:.05em; text-transform:uppercase;
+  color:#39424e; padding-bottom:5px; border-bottom:1px solid #dfe4ea; margin-bottom:9px}
+.rp-ul{margin:0; padding-left:0; list-style:none}
+.rp-ul li{position:relative; padding-left:21px; margin-bottom:6px}
+.rp-ul li::before{position:absolute; left:0; top:0; font-weight:800}
+.rp-ul.ok li::before{content:"\2713"; color:#15663a}
+.rp-ul.low li::before{content:"\25CF"; color:#8a5300; font-size:11px; top:1px}
+.rp-ul.do li::before{content:"\2192"; color:#15607a}
+.rp-note{margin:14px 0 0; font-size:12px; color:#8a5300; background:#fdf3e2;
+  border:1px solid #f3e2c4; border-radius:8px; padding:9px 11px}
+.rp-band{margin:10px 0 0; font-size:13px}
+
+/* ---------- figures strip ---------- */
+.rp-strip{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin:14px 0}
+.rp-strip div{border:1px solid #dfe4ea; border-radius:9px; padding:9px 7px; text-align:center}
+.rp-strip b{display:block; font-size:18px; font-weight:730; font-variant-numeric:tabular-nums; line-height:1.2}
+.rp-strip small{display:block; font-size:10px; color:#6b7684; margin-top:2px}
+
+/* ---------- sparkline ---------- */
+.rp-spark{width:100%; height:auto; display:block}
+.rp-line2{fill:none; stroke:#15607a; stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+.rp-pass{stroke:#9aa4b2; stroke-width:1; stroke-dasharray:4 3}
+.rp-passlabel{font-size:9px; fill:#6b7684}
+.rp-dot{stroke:#fff; stroke-width:2}
+.rp-dot.ok{fill:#15663a}
+.rp-dot.low{fill:#8f2222}
+.rp-dotlabel{font-size:10.5px; font-weight:700; fill:#14181d}
+.rp-xlabel{font-size:9.5px; fill:#6b7684}
+
+/* ---------- spread bars ---------- */
+.rp-bars{display:flex; flex-direction:column; gap:5px}
+.rp-bar{display:grid; grid-template-columns:150px 1fr 26px; gap:9px; align-items:center; font-size:11.5px}
+.rp-barlab{color:#39424e}
+.rp-bartrack{height:12px; background:#eef1f5; border-radius:6px; overflow:hidden}
+.rp-bartrack i{display:block; height:100%; background:#15607a; border-radius:6px}
+.rp-barn{text-align:right; font-weight:700; font-variant-numeric:tabular-nums}
+
+/* ---------- tables ---------- */
+/* on a phone the item table is wider than the screen, so it scrolls sideways
+   rather than being squeezed into columns nobody can read */
+.rp-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+.rp-scroll .rp-table{min-width:520px}
+@media print{ .rp-scroll{overflow:visible} .rp-scroll .rp-table{min-width:0} }
+.rp-table{width:100%; border-collapse:collapse; font-size:11px; margin-top:4px}
+.rp-table th,.rp-table td{border:1px solid #dfe4ea; padding:4px 5px; text-align:center;
+  font-variant-numeric:tabular-nums}
+.rp-table th{background:#f3f5f8; font-size:9.5px; font-weight:730; letter-spacing:.02em;
+  text-transform:uppercase; color:#39424e}
+.rp-table td.key{background:#e7f3ec; font-weight:700}
+.rp-table td.dead{color:#9aa4b2}
+.rp-table td.wide{text-align:left; max-width:260px}
+.rp-table tr.v-bad td:last-child{color:#8f2222; font-weight:700}
+.rp-table tr.v-warn td:last-child{color:#8a5300; font-weight:700}
+.rp-table tr.v-good td:last-child{color:#15663a; font-weight:700}
+.rp-table.narrow{font-size:11.5px}
+.rp-table.narrow th,.rp-table.narrow td{padding:5px 6px}
+
+/* ---------- reply slip and signatures ---------- */
+.rp-reply{margin-top:18px; border:1.5px dashed #9aa4b2; border-radius:10px; padding:12px 14px; break-inside:avoid}
+.rp-reply b{display:block; font-size:11.5px; font-weight:740; letter-spacing:.05em; text-transform:uppercase}
+.rp-reply p{margin:4px 0 14px; font-size:12.5px}
+.rp-sign{display:flex; gap:28px; margin-top:26px; break-inside:avoid}
+.rp-sig{flex:1}
+.rp-line{display:block; border-bottom:1px solid #14181d; min-height:21px; padding:0 4px 2px;
+  font-size:12.5px; font-weight:620; text-align:center}
+.rp-sig small{display:block; text-align:center; font-size:10.5px; color:#6b7684; margin-top:3px}
+
+/* a stack of parent reports, one learner a page */
+.rp-page{background:#fff; border-radius:10px; margin-bottom:14px; overflow:hidden}
+@media print{ .rp-page{break-after:page; margin:0; border-radius:0} .rp-page:last-child{break-after:auto} }
+
+/* ---------- on paper ---------- */
+@media print{
+  body.pr .app,
+  body.pr .toast,
+  body.pr .sheetup,
+  body.pr .full:not(#report){display:none !important}
+  body.pr #report{position:static; display:block; background:#fff}
+  body.pr #report .topbar{display:none !important}
+  body.pr #report .rbody{overflow:visible; padding:0}
+  body.pr #report .rfoot{display:none !important}
+  body.pr .rp{max-width:none; padding:0; font-size:11.5px}
+  body.pr .rp-title{font-size:17px}
+  .rp-sec,.rp-reply,.rp-sign,.rp-table tr{break-inside:avoid}
+  .rp-table thead{display:table-header-group}
+}
+
+@media (max-width:520px){
+  .rp-strip{grid-template-columns:repeat(2,1fr)}
+  .rp-bar{grid-template-columns:110px 1fr 24px; font-size:10.5px}
+  .rp-who{flex-direction:column; align-items:flex-start}
+  .rp-bigscore{text-align:left}
+  .rp-table{font-size:10px}
+  .rp-sign{gap:14px}
+}

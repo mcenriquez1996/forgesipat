@@ -5,9 +5,13 @@
  * Browser printing with `@page` and mm units gives tighter control over a
  * physical sheet than a native PDF layer does, which is one of the reasons
  * this app is a web app.
+ *
+ * A page may carry more than one slip. Each slip is drawn from the SAME
+ * geometry, translated, so two learners handed two halves of one page are
+ * provably sitting the same paper. Nothing in here recomputes a coordinate.
  */
 
-import { layout, OPTION_LABELS, geometryKey, GEOMETRY_VERSION } from './geometry.js';
+import { pageLayout, OPTION_LABELS, geometryKey, GEOMETRY_VERSION } from './geometry.js';
 
 const mm = v => `${round(v)}mm`;
 const round = v => Math.round(v * 1000) / 1000;
@@ -16,15 +20,51 @@ const round = v => Math.round(v * 1000) / 1000;
  * @param {object} opts
  * @param {number} opts.itemCount
  * @param {string} [opts.paper]
- * @param {string} [opts.form]
+ * @param {number} [opts.options]    choices an item carries, 2 to 5
+ * @param {number} [opts.partitions] slips cut from one page, 1 to 4
  * @param {object} [opts.header] {school, exam, subject, teacher, learner, section}
  * @param {string} [opts.qrDataUrl] optional pre-rendered QR image
- * @returns {{html: string, geometry: object, key: string}}
+ * @returns {{html: string, geometry: object, sheet: object, key: string}}
  */
-export function renderSheet({ itemCount, paper = 'a4', form = null, header = {},
-                              qrDataUrl = null, logoSrc = 'icons/logo-print.png' }) {
-  const g = layout({ itemCount, paper, form });
+export function renderSheet({ itemCount, paper = 'a4', options = 5, partitions = 1,
+                              header = {}, qrDataUrl = null,
+                              logoSrc = 'icons/logo-print.png' }) {
+  const sheet = pageLayout({ itemCount, paper, options, partitions });
+  const g = sheet.geometry;
+  const one = slipParts(g, header, qrDataUrl, logoSrc).join('\n');
+
+  // The tier rides on the slip, so the stylesheet can step the type down
+  // with the paper instead of the renderer writing a size on every word.
+  const parts = sheet.rects.map(r =>
+    `<div class="slip tier-${g.tier}" style="left:${mm(r.x)};top:${mm(r.y)};`
+    + `width:${mm(r.w)};height:${mm(r.h)}">\n${one}\n</div>`);
+
+  for (const c of sheet.cuts) parts.push(cutMark(c, sheet));
+
+  const html = `<div class="sheet" style="width:${mm(sheet.page.w)};height:${mm(sheet.page.h)}">\n`
+    + `${parts.join('\n')}\n</div>`;
+  return { html, geometry: g, sheet, key: geometryKey(g) };
+}
+
+/** Full standalone printable document. */
+export function renderDocument(opts) {
+  const { html, geometry, sheet, key } = renderSheet(opts);
+  const doc = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Answer sheet, ${geometry.itemCount} items</title>
+<style>@page { size: ${mm(sheet.page.w)} ${mm(sheet.page.h)}; margin: 0 }</style>
+<link rel="stylesheet" href="../css/sheet.css">
+</head><body class="print">${html}</body></html>`;
+  return { doc, geometry, sheet, key };
+}
+
+// ---------------------------------------------------------------------------
+
+/** One slip, in its own millimetre space, origin at its top left. */
+function slipParts(g, header, qrDataUrl, logoSrc) {
   const parts = [];
+  const m = g.margin;
+  const h = g.head;
 
   // --- fiducials -------------------------------------------------------
   for (const f of g.fiducials) {
@@ -41,42 +81,60 @@ export function renderSheet({ itemCount, paper = 'a4', form = null, header = {},
   }
 
   // --- header ----------------------------------------------------------
-  const m = g.margin, top = m.top;
-  const tx0 = logoSrc ? g.logo.x + g.logo.size + 3.5 : m.left;
-  if (logoSrc) {
-    parts.push(`<img class="logo" src="${logoSrc}" alt="" style="left:${mm(g.logo.x)};top:${mm(g.logo.y)};`
-      + `width:${mm(g.logo.size)};height:${mm(g.logo.size)}">`);
+  // A slip smaller than a page carries no logo. The slot is reserved either
+  // way, so a sheet printed without one has its title in the same place as a
+  // sheet printed with one.
+  if (logoSrc && h.logo) {
+    parts.push(`<img class="logo" src="${logoSrc}" alt="" style="left:${mm(h.logo.x)};top:${mm(h.logo.y)};`
+      + `width:${mm(h.logo.size)};height:${mm(h.logo.size)}">`);
   }
-  parts.push(text('ttl', tx0, top, g.page.w - tx0 - m.right - g.qr.size - 6, 7,
+  parts.push(text('ttl', h.titleX, h.titleY, h.titleW, h.titleH,
     header.exam || 'Answer Sheet'));
-  parts.push(text('sub', tx0, top + 7.5, 120, 5,
-    [header.school, header.subject].filter(Boolean).join(' · ')));
+  if (h.subY !== null) {
+    parts.push(text('sub', h.titleX, h.subY, h.titleW, h.subH,
+      [header.school, header.subject].filter(Boolean).join(' · ')));
+  }
 
-  parts.push(text('lbl', m.left, top + 14.5, 16, 5, 'Name'));
-  parts.push(box('rule', m.left + 16, top + 19, 92, 0.35));
-  parts.push(text('nm', m.left + 17, top + 14.5, 90, 5, header.learner || ''));
-  parts.push(text('lbl', m.left + 112, top + 14.5, 18, 5, 'Section'));
-  parts.push(box('rule', m.left + 130, top + 19, 40, 0.35));
-  parts.push(text('nm', m.left + 131, top + 14.5, 38, 5, header.section || ''));
+  parts.push(text('lbl', m.left, h.nameY, h.nameLabelW, h.nameH, 'Name'));
+  parts.push(box('rule', m.left + h.nameLabelW, h.nameRuleY, h.nameRuleW, 0.35));
+  parts.push(text('nm', m.left + h.nameLabelW + 1, h.nameY, h.nameRuleW - 2, h.nameH,
+    header.learner || ''));
+  if (h.section) {
+    parts.push(text('lbl', h.section.labelX, h.nameY, h.section.labelW, h.nameH, 'Section'));
+    parts.push(box('rule', h.section.ruleX, h.nameRuleY, h.section.ruleW, 0.35));
+    parts.push(text('nm', h.section.ruleX + 1, h.nameY, h.section.ruleW - 2, h.nameH,
+      header.section || ''));
+  }
 
-  parts.push(text('lbl', m.left, top + 26, 22, 5, 'Student No.'));
+  parts.push(text('lbl', m.left, h.idLabelY, h.idLabelTextW, h.idLabelH, 'Student No.'));
   const tens = g.idBubbles.filter(b => b.digit === 'tens');
   const units = g.idBubbles.filter(b => b.digit === 'units');
-  parts.push(text('tiny', m.left, tens[0].y - 2, 20, 4, 'Tens'));
-  parts.push(text('tiny', m.left, units[0].y - 2, 20, 4, 'Units'));
+  parts.push(text('tiny', m.left, tens[0].y - 2, h.idLabelW - 1, 4, 'Tens'));
+  parts.push(text('tiny', m.left, units[0].y - 2, h.idLabelW - 1, 4, 'Units'));
   for (const b of g.idBubbles) {
     parts.push(bubble(b.x, b.y, b.r, String(b.value)));
   }
-  parts.push(text('lbl', g.setBubbles[0].x - 14, g.setBubbles[0].y - 9, 12, 5, 'Set'));
-  for (const b of g.setBubbles) parts.push(bubble(b.x, b.y, b.r, b.set));
-
-  // --- QR --------------------------------------------------------------
-  if (qrDataUrl) {
-    parts.push(`<img class="qr" src="${qrDataUrl}" style="left:${mm(g.qr.x)};top:${mm(g.qr.y)};width:${mm(g.qr.size)};height:${mm(g.qr.size)}">`);
-  } else {
-    parts.push(box('qr-ph', g.qr.x, g.qr.y, g.qr.size, g.qr.size));
-    parts.push(text('tiny c', g.qr.x, g.qr.y + g.qr.size / 2 - 2, g.qr.size, 4, geometryKey(g)));
+  if (g.setBubbles.length) {
+    const sl = h.setLabel;
+    parts.push(text(sl.where === 'above' ? 'lbl c' : 'lbl', sl.x, sl.y, sl.w, sl.h, 'Set'));
+    for (const b of g.setBubbles) parts.push(bubble(b.x, b.y, b.r, b.set));
   }
+
+  // --- the mark, and the key under it ------------------------------------
+  // The mark is what the scanner reads. The key under it is what a teacher
+  // reads, and the two say the same thing, because both come from the same
+  // geometry. A cell is drawn only when its bit is set, so white cells are
+  // the paper itself and cost no toner.
+  const c = g.code;
+  parts.push(box('codeframe', c.x - 0.6, c.y - 0.6, c.w + 1.2, c.h + 1.2));
+  for (const cell of g.codeCells) {
+    if (!cell.bit) continue;
+    parts.push(box('codecell', cell.x - c.cell / 2, cell.y - c.cell / 2, c.cell, c.cell));
+  }
+  // The key is set in its own size. It grew by three characters when the
+  // cut went into it, which is how a sheet came to print an identifier
+  // with its last two characters clipped off the end of the box.
+  parts.push(text('tiny c code', g.qr.x, c.textY, g.qr.size, c.textH, geometryKey(g)));
 
   // --- answer grid -----------------------------------------------------
   const opts = OPTION_LABELS.slice(0, g.form.options);
@@ -98,31 +156,31 @@ export function renderSheet({ itemCount, paper = 'a4', form = null, header = {},
   // --- calibration ruler ------------------------------------------------
   const r = g.ruler;
   parts.push(box('rulerbar', r.x, r.y, r.len, 0.5));
-  for (let i = 0; i <= 5; i++) {
-    parts.push(box('rulertick', r.x + i * 10, r.y - r.tick, 0.5, r.tick));
+  for (let i = 0; i * r.step <= r.len + 0.01; i++) {
+    parts.push(box('rulertick', r.x + i * r.step, r.y - r.tick, 0.5, r.tick));
   }
-  parts.push(text('tiny', r.x + r.len + 3, r.y - 3.5, 70, 4,
-    'This bar is exactly 50 mm. Print at Actual size, never Fit to page.'));
-  parts.push(text('tiny r', g.page.w - m.right - 70, r.y - 3.5, 70, 4,
-    `${g.formKey} · ${g.itemCount} items · v${GEOMETRY_VERSION}`));
+  const ft = g.foot;
+  parts.push(text('tiny', ft.noteX, ft.y, ft.noteW, 4, ft.note));
+  if (ft.tag) {
+    parts.push(text('tiny r', ft.tag.x, ft.y, ft.tag.w, 4,
+      `${g.itemCount} items · v${GEOMETRY_VERSION}`));
+  }
 
-  const html = `<div class="sheet" style="width:${mm(g.page.w)};height:${mm(g.page.h)}">\n${parts.join('\n')}\n</div>`;
-  return { html, geometry: g, key: geometryKey(g) };
+  return parts;
 }
 
-/** Full standalone printable document. */
-export function renderDocument(opts) {
-  const { html, geometry, key } = renderSheet(opts);
-  const doc = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Answer sheet, ${geometry.itemCount} items</title>
-<style>@page { size: ${mm(geometry.page.w)} ${mm(geometry.page.h)}; margin: 0 }</style>
-<link rel="stylesheet" href="../css/sheet.css">
-</head><body class="print">${html}</body></html>`;
-  return { doc, geometry, key };
+/** The dashed line a teacher cuts along, named so nobody has to guess. */
+function cutMark(c, sheet) {
+  const out = [];
+  if (c.dir === 'h') {
+    out.push(`<div class="cut cut-h" style="left:0;top:${mm(c.y)};width:${mm(c.len)}"></div>`);
+    out.push(`<div class="t tiny cutlbl" style="left:${mm(c.len / 2 - 20)};top:${mm(c.y + 0.8)};`
+      + `width:40mm;height:4mm">cut here</div>`);
+  } else {
+    out.push(`<div class="cut cut-v" style="left:${mm(c.x)};top:0;height:${mm(c.len)}"></div>`);
+  }
+  return out.join('\n');
 }
-
-// ---------------------------------------------------------------------------
 
 function box(cls, x, y, w, h) {
   return `<div class="${cls}" style="left:${mm(x)};top:${mm(y)};width:${mm(w)};height:${mm(h)}"></div>`;

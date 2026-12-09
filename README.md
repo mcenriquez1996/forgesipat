@@ -58,9 +58,19 @@ Checks.
 
 ```
 node tools/geomcheck.mjs      geometry self check, runs first in CI
+node tools/overviewcheck.mjs  overview.html imports the geometry and keeps no copy
 node tools/swgen.mjs          refresh the offline cache list
 node tools/gate.mjs           the accuracy gate
+node tools/analysis_check.mjs every reported number against hand arithmetic
+node tools/progress_check.mjs the tracker, the feedback and the three reports
+node tools/export_check.mjs   opens the built .xlsx and .pdf and reads them back
+
+python tools/phoneshots.py    draw sheets, then photograph them the way a phone would
+node tools/scan_check.mjs     read those photographs back through the real pipeline
 ```
+
+`export_check.mjs --write <dir>` also drops a sample workbook and the five documents in
+that folder, which is the quickest way to look at a layout change.
 
 ---
 
@@ -68,6 +78,17 @@ node tools/gate.mjs           the accuracy gate
 
 ```
 docs/                 the app, and the GitHub Pages root
+  index.html          markup only, five screens, no logic
+  js/app/
+    main.js           the screens, the camera, and the wiring between them
+    store.js          everything remembered, and the only place that writes it
+    analysis.js       scores, MPS, mastery, item analysis, competency rollup
+    progress.js       one learner, and the class, across every test
+    feedback.js       the sentences, written from the figures, English or Filipino
+    reports.js        the parent report, the item analysis, the test report
+    exports.js        the six sheet workbook and the three PDF documents
+    xlsx.js           a real Excel file, OOXML parts in a hand written zip
+    pdf.js            a real PDF, base 14 fonts, text that can still be selected
   js/sheet/
     geometry.js       THE SINGLE SOURCE OF TRUTH for every coordinate
     render.js         draws the printable sheet from it
@@ -80,8 +101,9 @@ docs/                 the app, and the GitHub Pages root
     timing.js         per row correction from the left edge marks
     sample.js         fill ratio at FULL resolution
     classify.js       two thresholds, flag the middle band
-    pipeline.js       the whole read, about 70 ms
-  data/bow-t3.json    competency spine, a copied snapshot
+    pipeline.js       the whole read, start to finish
+  data/bow-t3.json    competency spine, a one way snapshot
+  data/library.json   what has been written, by grade and week, titles only
 tools/                development only, never shipped
 corpus/               the accuracy gate's sheets and hand keyed truth
 docs-project/         research, scope and build plan
@@ -103,11 +125,48 @@ Accuracy is a paper design problem far more than a computer vision problem.
   which is what resolves all four rotations, so an upside down paper reads correctly.
 - **Timing marks** down the left edge, one per answer row, so a curved, folded or
   photocopied sheet is corrected row by row after the global warp.
-- **A QR** carrying the form, paper, item count and geometry version. A sheet whose QR
-  does not match the open exam is refused rather than read against the wrong grid.
+- **A printed code**, twenty six cells carrying the item count, choice count, paper, cut and
+  geometry version. It is read through the same four point solve that found the paper and the same
+  sampling the bubbles use, so there is no decoder and no library. A sheet whose code does not
+  match the open test is refused, and the teacher is told what the paper actually is rather than
+  only that it is wrong. This is the gate that stops the app reading one test against another
+  test's grid, and `tools/scan_check.mjs` measures what it is worth on every build.
 - **A 50 mm calibration bar** at the foot. Printed at Fit to page instead of Actual size,
   it reads short, which is the number one user error in this category.
 - **Exact item count.** A 60 item exam prints items 1 to 60, not a padded form.
+- **Auto fit.** There is no table of fixed forms. The columns, the row pitch, the choice
+  pitch and the bubble diameter are solved against the paper in hand, maximising the
+  bubble a learner has to hit and the camera has to resolve, then using the page evenly.
+  A 25 item quiz on short bond draws 2 columns of 13 rows at 4.59 mm, where the old f30
+  form gave it 15 rows at 4.4 mm with two slots empty.
+- **Sheets from one page.** A page prints as one sheet, or is cut into two, three or
+  four, which for a twenty item quiz is the difference between forty sheets of bond and
+  ten. Two and three stack, since cutting straight across is the cut a Philippine
+  classroom already makes and already names, one half crosswise; four goes to quarters.
+  Each slip is a WHOLE answer sheet with its own four corner markers, its own header and
+  its own ruler, so the teacher cuts, hands them out, and the camera is handed a sheet
+  that never has to know it had neighbours. The margins, the markers and the header step
+  down with the slip, in three sizes; below the largest the logo is dropped, and on a
+  quarter slip the set bubbles are dropped too, because a row of bubbles printed off the
+  edge of the paper is worse than a feature the teacher does without.
+- **A capacity that is stated, not discovered.** Each paper holds a different number of
+  items at each choice count and each cut, and the designer prints that number before the
+  print dialog. Over it, the refusal names the cheapest fixes in the order of what they
+  cost, instead of saying only that it will not fit.
+
+Items one slip holds at A to E, and at A to D in brackets where it differs.
+
+| Paper | 1 a page | 2 a page | 3 a page | 4 a page |
+|---|---|---|---|---|
+| A4 | 93 (100) | 39 (52) | 28 | 15 (30) |
+| Short bond, 8.5 by 11 | 84 (100) | 44 | 24 | 13 (26) |
+| Long bond, 8.5 by 13 | 100 | 60 | 32 | 18 (36) |
+
+100 is the most a sheet carries, because the student number is two bubbled digits.
+On a short bond, three bands hold fewer items than quarters do, which looks wrong and
+is not: a third of that page is 93 mm tall where a quarter of it is 139.5 mm, and
+height is what runs out first. The refusal names the tighter cut when a teacher hits
+that, because it is both the fix and the cheaper one.
 
 ---
 
@@ -140,7 +199,7 @@ all four rotations, 50 of 50 correct with zero silent errors. Not yet measured o
 | Paper | sheet and engine, nothing else | **scaffolded** |
 | Gate | 500 abused sheets, hand keyed, wired into CI | next |
 | Shell | IndexedDB, classes, exams, keys, regrade | |
-| Capture | camera loop, batch import, QR match, tap correct | |
+| Capture | camera loop, batch import, sheet code match, tap correct | |
 | Paperwork | MPS, item analysis, competencies, PDFs, Excel | |
 | Ship | manifest, service worker, backup, licence | |
 

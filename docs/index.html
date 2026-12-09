@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>EduForge Check</title>
-<meta name="description" content="Offline bubble sheet checker for Philippine teachers.">
+<meta name="description" content="Offline bubble sheet checker for Philippine teachers. Scores, MPS, item analysis, and the material that fixes what the class missed.">
 <meta name="theme-color" content="#0f1115">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,37 +14,177 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/report.css">
 </head>
 <body>
 
 <div class="app">
 
-  <!-- ============ TOP BAR ============ -->
-  <header class="topbar" id="topbar">
+  <!-- ===================== top bar ===================== -->
+  <header class="topbar">
     <div class="tb-l"><img class="brand" src="icons/logo-96.png" alt="EduForgePh"></div>
     <div class="tb-c"><b id="tbTitle">Scan</b><small id="tbSub"></small></div>
     <div class="tb-r"><button class="icon" id="help" aria-label="About this app">?</button></div>
   </header>
 
-  <!-- ============ SCREENS ============ -->
+  <!-- ===================== context bar =====================
+       Always on screen. A paper is always scanned into one test of one
+       class, and the fastest way to ruin an afternoon is to put a stack
+       into the wrong one. -->
+  <button class="ctx" id="ctx">
+    <span class="ctx-txt">
+      <b id="ctxClass">My class</b>
+      <small id="ctxExam">Third Quarterly Examination</small>
+    </span>
+    <span class="ctx-n" id="ctxCount">0</span>
+    <span class="ctx-x">&#9662;</span>
+  </button>
+
   <main id="main">
 
-    <!-- ---------- SCAN ---------- -->
+    <!-- ===================== CLASS ===================== -->
+    <section class="screen" id="sc-class">
+      <div class="pad">
+
+        <div class="block">
+          <div class="bhead"><h3>Class</h3><button class="link" id="addSection">Add a class</button></div>
+          <label class="f"><span>Name of the class</span>
+            <input id="secName" type="text" placeholder="Grade 9 Sampaguita"></label>
+          <div class="f2">
+            <label class="f"><span>Grade</span>
+              <select id="secGrade">
+                <option value="7">Grade 7</option><option value="8">Grade 8</option>
+                <option value="9">Grade 9</option><option value="10">Grade 10</option>
+                <option value="11">Grade 11</option>
+              </select></label>
+            <label class="f"><span>Switch class</span>
+              <select id="secPick"></select></label>
+          </div>
+          <p class="hint">The grade decides which competencies you can map items to, and which
+             written material this app can offer you once the papers are in.</p>
+        </div>
+
+        <div class="block">
+          <div class="bhead"><h3>What goes on the reports</h3></div>
+          <p class="hint">These print at the head of every report and above the signature line.
+             They stay on this phone like everything else here.</p>
+          <label class="f"><span>School</span>
+            <input id="schoolName" type="text" placeholder="Name of school"></label>
+          <div class="f2">
+            <label class="f"><span>Teacher</span>
+              <input id="teacherName" type="text" placeholder="Name of teacher"></label>
+            <label class="f"><span>Language of the parent report</span>
+              <select id="repLang"><option value="en">English</option><option value="fil">Filipino</option></select></label>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="bhead"><h3>Class list</h3><span class="tag" id="rosterN">0 learners</span></div>
+          <p class="hint">Paste your list and every score gets a name. It reads
+             <b>1 Dela Cruz, Ana</b> on its own line, and it reads a plain list of names in order.</p>
+          <div class="f2">
+            <button class="btn ghost" id="pasteRoster">Paste a class list</button>
+            <button class="btn ghost" id="clearRoster">Clear the list</button>
+          </div>
+          <div class="roster" id="rosterList"></div>
+        </div>
+
+        <div class="block danger">
+          <div class="bhead"><h3>Remove this class</h3></div>
+          <p class="hint">This deletes the class, its tests, and every paper scanned into them.
+             It cannot be undone.</p>
+          <button class="btn ghost bad" id="delSection">Remove this class</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== TEST ===================== -->
+    <section class="screen" id="sc-test">
+      <div class="pad">
+
+        <div class="block">
+          <div class="bhead"><h3>Test</h3><button class="link" id="addExam">Add a test</button></div>
+          <label class="f"><span>Title</span><input id="exTitle" type="text"></label>
+          <div class="f3">
+            <label class="f"><span>Items</span>
+              <input id="exItems" type="number" inputmode="numeric" min="1" max="100"></label>
+            <label class="f"><span>Choices</span>
+              <select id="exOpts">
+                <option value="2">A to B</option>
+                <option value="3">A to C</option>
+                <option value="4">A to D</option>
+                <option value="5">A to E</option>
+              </select></label>
+            <label class="f"><span>Paper</span>
+              <select id="exPaper">
+                <option value="a4">A4</option><option value="short">Short</option><option value="long">Long</option>
+              </select></label>
+          </div>
+          <label class="f"><span>Sheets from one page</span>
+            <select id="exCut">
+              <option value="1">Whole page, 1 sheet</option>
+              <option value="2">Half crosswise, 2 a page</option>
+              <option value="3">Three bands, 3 a page</option>
+              <option value="4">Quarters, 4 a page</option>
+            </select></label>
+          <p class="fitline" id="exFit"></p>
+          <label class="f"><span>Switch test</span><select id="exPick"></select></label>
+        </div>
+
+        <div class="block">
+          <div class="bhead"><h3>Answer key</h3><span class="tag" id="keyN">0 of 50</span></div>
+          <p class="hint">Three ways in. Bubble a sheet and read it with the camera, paste a key
+             from a message, or tap the letters below.</p>
+          <button class="btn wide" id="scanKey">Read the key from a bubbled sheet</button>
+          <div class="f2 mt">
+            <button class="btn ghost" id="pasteKey">Paste a key</button>
+            <button class="btn ghost" id="clearKey">Clear the key</button>
+          </div>
+          <div class="keygrid" id="keygrid"></div>
+        </div>
+
+        <div class="block">
+          <div class="bhead"><h3>Blueprint</h3><span class="tag" id="bpN">0 items mapped</span></div>
+          <p class="hint">Say which items test which competency, and after the scan this app can
+             tell you exactly who missed what, and what to teach them next. Write item numbers
+             like <b>1-5, 12</b>.</p>
+          <div class="f2">
+            <label class="f"><span>Week</span><select id="bpWeek"></select></label>
+            <button class="btn ghost" id="bpClear">Clear the blueprint</button>
+          </div>
+          <div class="bplist" id="bplist"></div>
+        </div>
+
+        <div class="block">
+          <div class="bhead"><h3>Answer sheets</h3><span class="tag" id="geoTag"></span></div>
+          <p class="hint" id="printHint"></p>
+          <div class="f2">
+            <button class="btn" id="doPrint">Print the sheet</button>
+            <button class="btn ghost" id="zoomSheet">See it bigger</button>
+          </div>
+          <div class="sheetbox"><div class="sheetscale" id="stage"></div></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== SCAN ===================== -->
     <section class="screen on" id="sc-scan">
       <div class="cam" id="cam">
         <video id="video" playsinline muted autoplay></video>
-        <canvas id="ovl"></canvas>
         <div class="guide" id="guide">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
         </div>
         <div class="camoff" id="camoff">
           <div class="camoff-in">
             <img class="offlogo" src="icons/logo-256.png" alt="">
-            <h3>Camera is off</h3>
-            <p>Turn it on for hands free scanning, or take photos and bring them in.
-               Photos work everywhere, even with no camera permission.</p>
+            <h3 id="offTitle">Camera is off</h3>
+            <p id="offText">Tap the big button for hands free scanning. Or take photos with the
+               phone camera and bring them in, which works even where the camera cannot be opened.</p>
           </div>
         </div>
+        <div class="keymode" id="keymode" hidden>Reading the answer key, not a learner paper</div>
         <div class="chip" id="chip">Camera is off</div>
       </div>
 
@@ -57,440 +197,153 @@
 
       <div class="hands">
         <label class="sw">
-          <input type="checkbox" id="auto" checked>
-          <i></i><span>Hands free, place a paper and it reads by itself</span>
+          <input type="checkbox" id="auto" checked><i></i>
+          <span>Hands free. Lay a paper down and it reads on its own.</span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="snd" checked><i></i>
+          <span>Sound. One tone for a clean read, a lower one when a paper needs you.</span>
         </label>
       </div>
     </section>
 
-    <!-- ---------- RESULTS ---------- -->
+    <!-- ===================== RESULTS ===================== -->
     <section class="screen" id="sc-results">
       <div class="pad">
         <div class="summary" id="sum"></div>
-        <div id="papers" class="list"></div>
-      </div>
-    </section>
 
-    <!-- ---------- EXAM ---------- -->
-    <section class="screen" id="sc-exam">
-      <div class="pad">
-        <div class="block">
-          <h3>Exam</h3>
-          <label class="f"><span>Title</span><input id="exTitle" type="text" value="Third Quarterly Examination"></label>
-          <div class="f2">
-            <label class="f"><span>Items</span><input id="exItems" type="number" inputmode="numeric" min="1" max="100" value="50"></label>
-            <label class="f"><span>Paper</span>
-              <select id="exPaper">
-                <option value="a4">A4</option><option value="short">Short bond</option><option value="long">Long bond</option>
-              </select></label>
+        <div class="seg three" id="resTabs">
+          <button data-v="papers" class="on">Papers</button>
+          <button data-v="items">Items</button>
+          <button data-v="progress">Progress</button>
+        </div>
+
+        <div id="viewPapers">
+          <div class="list" id="papers"></div>
+          <button class="link wide danger" id="wipePapers">Clear the papers</button>
+        </div>
+
+        <div id="viewItems" hidden>
+          <div class="krbox" id="krbox"></div>
+          <div class="items" id="itemRows"></div>
+        </div>
+
+        <div id="viewProgress" hidden>
+          <div id="progressPad"></div>
+        </div>
+
+        <div class="block mt">
+          <div class="bhead"><h3>Reports</h3></div>
+          <p class="hint">Each one prints with your school and your name at the head and a
+             signature line at the foot. The feedback is written from these figures, on this
+             phone, with nothing sent anywhere.</p>
+          <button class="btn wide" id="repClass">Test report for this class</button>
+          <div class="f2 mt">
+            <button class="btn ghost" id="repItems">Item analysis report</button>
+            <button class="btn ghost" id="repParents">Parent reports, all</button>
           </div>
         </div>
 
-        <div class="block">
-          <h3>Answer key</h3>
-          <p class="hint">Tap a letter, or paste a key from a message or a spreadsheet.
-             It accepts <b>ABCDA</b> and <b>1. A</b> on separate lines.</p>
-          <div class="f2">
-            <button class="btn ghost" id="pasteKey">Paste a key</button>
-            <button class="btn ghost" id="clearKey">Clear</button>
+        <div class="block mt">
+          <div class="bhead"><h3>Downloads</h3></div>
+          <p class="hint">The workbook holds six sheets, the summary, every score, the item
+             analysis, the competencies, the progress of each learner and the class over time.
+             Numbers arrive as numbers, so a division form can read them straight.</p>
+          <button class="btn wide" id="xlsAll">Download the Excel workbook</button>
+          <div class="f2 mt">
+            <button class="btn ghost" id="csvScores">Scores as CSV</button>
+            <button class="btn ghost" id="csvItems">Items as CSV</button>
           </div>
-          <div class="keygrid" id="keygrid"></div>
         </div>
       </div>
     </section>
 
-    <!-- ---------- SHEETS ---------- -->
-    <section class="screen" id="sc-sheets">
-      <div class="pad">
-        <div class="block">
-          <h3>Print answer sheets</h3>
-          <p class="hint">Print at <b>Actual size</b>, never Fit to page. Check the 50 mm bar at the
-             foot with a ruler before you photocopy a class set.</p>
-          <button class="btn" id="doPrint">Print this sheet</button>
-          <div class="readout" id="geo"></div>
-        </div>
-        <div class="sheetbox"><div class="sheetscale" id="stage"></div></div>
-      </div>
+    <!-- ===================== TEACH ===================== -->
+    <section class="screen" id="sc-teach">
+      <div class="pad" id="teachPad"></div>
     </section>
 
   </main>
 
-  <!-- ============ TAB BAR ============ -->
+  <!-- ===================== tabs ===================== -->
   <nav class="tabs" id="tabs">
-    <button data-s="exam"    aria-label="Exam"><span>&#9776;</span><small>Exam</small></button>
+    <button data-s="class"   aria-label="Class"><span>&#9783;</span><small>Class</small></button>
+    <button data-s="test"    aria-label="Test"><span>&#9998;</span><small>Test</small></button>
     <button data-s="scan" class="on" aria-label="Scan"><span>&#9673;</span><small>Scan</small></button>
-    <button data-s="results" aria-label="Results"><span>&#9783;</span><small>Results</small><i class="badge" id="badge" hidden></i></button>
-    <button data-s="sheets"  aria-label="Sheets"><span>&#9647;</span><small>Sheets</small></button>
+    <button data-s="results" aria-label="Results"><span>&#9638;</span><small>Results</small><i class="badge" id="badge" hidden></i></button>
+    <button data-s="teach"   aria-label="Teach"><span>&#9881;</span><small>Teach</small></button>
   </nav>
 </div>
 
-<!-- ============ RESULT CARD ============ -->
+<!-- ===================== result card ===================== -->
 <div class="sheetup" id="card" hidden>
   <div class="sheetup-in">
     <div class="handle"></div>
-    <div class="score" id="cScore">0<small>/50</small></div>
+    <div class="cardtop">
+      <div class="score" id="cScore">0<small>/50</small></div>
+      <div class="pctring" id="cPct">0%</div>
+    </div>
     <div class="who" id="cWho"></div>
+    <div class="autoline" id="cAuto"></div>
     <div class="flagline" id="cFlags"></div>
     <div class="f2">
-      <button class="btn ghost" id="cReview">Review flags</button>
+      <button class="btn ghost" id="cReview">Check the unclear ones</button>
       <button class="btn" id="cNext">Next paper</button>
     </div>
+    <button class="link wide" id="cParent">Parent report for this learner</button>
   </div>
 </div>
 
-<!-- ============ FLAG REVIEW ============ -->
+<!-- ===================== flag review ===================== -->
 <div class="full" id="review" hidden>
   <header class="topbar dark">
     <div class="tb-l"><button class="icon" id="rClose" aria-label="Close">&#10005;</button></div>
-    <div class="tb-c"><b>Check these</b><small id="rSub"></small></div>
+    <div class="tb-c"><b>Needs your eyes</b><small id="rSub"></small></div>
     <div class="tb-r"></div>
   </header>
   <div class="rbody" id="rBody"></div>
   <div class="rfoot"><button class="btn wide" id="rDone">Save this paper</button></div>
 </div>
 
+<!-- ===================== context picker ===================== -->
+<div class="full" id="picker" hidden>
+  <header class="topbar dark">
+    <div class="tb-l"><button class="icon" id="pClose" aria-label="Close">&#10005;</button></div>
+    <div class="tb-c"><b>Where do these papers go?</b><small>Pick the class, then the test</small></div>
+    <div class="tb-r"></div>
+  </header>
+  <div class="rbody" id="pBody"></div>
+</div>
+
+<!-- ===================== sheet zoom ===================== -->
+<div class="full" id="zoom" hidden>
+  <header class="topbar dark">
+    <div class="tb-l"><button class="icon" id="zClose" aria-label="Close">&#10005;</button></div>
+    <div class="tb-c"><b>Answer sheet</b><small id="zSub"></small></div>
+    <div class="tb-r"></div>
+  </header>
+  <div class="zbody"><div id="zStage"></div></div>
+</div>
+
+<!-- ===================== report viewer ===================== -->
+<div class="full" id="report" hidden>
+  <header class="topbar dark">
+    <div class="tb-l"><button class="icon" id="repClose" aria-label="Close">&#10005;</button></div>
+    <div class="tb-c"><b id="repTitle">Report</b><small id="repSub"></small></div>
+    <div class="tb-r"><button class="icon" id="repPrint" aria-label="Print">&#9113;</button></div>
+  </header>
+  <div class="rbody" id="repBody"></div>
+  <div class="rfoot">
+    <div class="f3">
+      <button class="btn ghost" id="repLangBtn">In Filipino</button>
+      <button class="btn ghost" id="repPdf">Save as PDF</button>
+      <button class="btn" id="repPrint2">Print</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script type="module">
-import { readSheet } from './js/vision/pipeline.js';
-import { layout, geometryKey } from './js/sheet/geometry.js';
-import { renderSheet } from './js/sheet/render.js';
-import { MARK } from './js/vision/classify.js';
-
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const OPTS = ['A','B','C','D','E'];
-
-/* ---------------- state ---------------- */
-const KEY = 'efc.v1';
-const S = load() || { exam:{ title:'Third Quarterly Examination', items:50, paper:'a4', key:{} }, papers:[] };
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
-
-/* ---------------- navigation ---------------- */
-const TITLES = { scan:['Scan','Place a paper flat, all four corners showing'],
-                 results:['Results',''], exam:['Exam','Set the items and the answer key'],
-                 sheets:['Sheets','Print at Actual size'] };
-function go(name){
-  $$('.screen').forEach(s => s.classList.toggle('on', s.id === 'sc-'+name));
-  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === name));
-  $('#tbTitle').textContent = TITLES[name][0];
-  $('#tbSub').textContent = TITLES[name][1];
-  if (name === 'sheets') drawSheet();
-  if (name === 'results') drawResults();
-  if (name !== 'scan') stopCam();
-}
-$('#tabs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (b) go(b.dataset.s);
-});
-$('#help').addEventListener('click', () => location.href = 'overview.html');
-
-/* ---------------- exam + key ---------------- */
-function drawKey(){
-  const n = S.exam.items;
-  $('#keygrid').innerHTML = Array.from({length:n}, (_,i) => {
-    const q = i+1, k = S.exam.key[q] || null;
-    return `<div class="krow"><b>${q}</b>${OPTS.map(o =>
-      `<button class="kopt${k===o?' on':''}" data-q="${q}" data-o="${o}">${o}</button>`).join('')}</div>`;
-  }).join('');
-}
-$('#keygrid').addEventListener('click', e => {
-  const b = e.target.closest('.kopt'); if (!b) return;
-  const q = +b.dataset.q, o = b.dataset.o;
-  S.exam.key[q] = (S.exam.key[q] === o) ? null : o;
-  if (!S.exam.key[q]) delete S.exam.key[q];
-  save(); drawKey(); regradeAll();
-});
-$('#exTitle').addEventListener('input', e => { S.exam.title = e.target.value; save(); });
-$('#exItems').addEventListener('change', e => {
-  S.exam.items = Math.max(1, Math.min(100, +e.target.value || 50));
-  e.target.value = S.exam.items; save(); drawKey(); drawSheet(); regradeAll();
-});
-$('#exPaper').addEventListener('change', e => { S.exam.paper = e.target.value; save(); drawSheet(); });
-$('#clearKey').addEventListener('click', () => { S.exam.key = {}; save(); drawKey(); regradeAll(); toast('Key cleared'); });
-$('#pasteKey').addEventListener('click', async () => {
-  let text = '';
-  try { text = await navigator.clipboard.readText(); } catch {}
-  text = prompt('Paste the answer key', text || '') || '';
-  if (!text.trim()) return;
-  const parsed = parseKey(text, S.exam.items);
-  if (!parsed.count) { toast('Nothing recognised in that text'); return; }
-  S.exam.key = parsed.key; save(); drawKey(); regradeAll();
-  toast(`Key set, ${parsed.count} items`);
-});
-function parseKey(text, max){
-  const key = {}; let count = 0;
-  const lines = text.split(/[\r\n]+/).map(l => l.trim()).filter(Boolean);
-  const numbered = lines.filter(l => /^\d+\s*[.)\-:]?\s*[A-Ea-e]\b/.test(l));
-  if (numbered.length) {
-    numbered.forEach(l => { const m = l.match(/^(\d+)\s*[.)\-:]?\s*([A-Ea-e])/);
-      const q = +m[1]; if (q >= 1 && q <= max) { key[q] = m[2].toUpperCase(); count++; } });
-  } else {
-    const letters = text.toUpperCase().replace(/[^A-E]/g, '').split('');
-    letters.slice(0, max).forEach((o, i) => { key[i+1] = o; count++; });
-  }
-  return { key, count };
-}
-
-/* ---------------- sheets ---------------- */
-let pageStyle = document.createElement('style'); document.head.appendChild(pageStyle);
-function drawSheet(){
-  try {
-    const r = renderSheet({ itemCount:S.exam.items, paper:S.exam.paper,
-      header:{ exam:S.exam.title, school:'', subject:'' } });
-    $('#stage').innerHTML = r.html;
-    const g = r.geometry;
-    pageStyle.textContent = `@page{size:${g.page.w}mm ${g.page.h}mm;margin:0}`;
-    const box = $('.sheetbox'), node = $('#stage').firstChild;
-    const pxmm = node.offsetWidth / g.page.w;
-    const sc = Math.min(1, (box.clientWidth - 20) / (g.page.w * pxmm));
-    $('#stage').style.transform = `scale(${sc})`;
-    box.style.height = (g.page.h * pxmm * sc + 20) + 'px';
-    $('#geo').textContent = `${geometryKey(g)} · ${g.form.cols} columns of ${g.form.rows} rows · ${g.bubbles.length} bubbles`;
-  } catch(e){ $('#geo').textContent = e.message; }
-}
-$('#doPrint').addEventListener('click', () => window.print());
-
-/* ---------------- camera ---------------- */
-let stream = null, track = null, loop = null, busy = false, lastKey = '';
-const video = $('#video'), ovl = $('#ovl'), work = document.createElement('canvas');
-
-async function startCam(){
-  if (stream) return;
-  if (!navigator.mediaDevices?.getUserMedia) { chip('This browser cannot open a camera, use Photo', 'bad'); return; }
-  if (!window.isSecureContext) { chip('Cameras need a secure address, use Photo', 'bad'); return; }
-  chip('Opening the camera', '');
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal:'environment' }, width: { ideal:1920 }, height: { ideal:1080 } },
-      audio: false });
-  } catch(e){ chip('Camera was refused, use Photo instead', 'bad'); return; }
-  video.srcObject = stream;
-  track = stream.getVideoTracks()[0];
-  try { await track.applyConstraints({ advanced:[{ focusMode:'continuous' }] }); } catch {}
-  $('#camoff').hidden = true;
-  $('#shutter').classList.add('live');
-  chip('Looking for the sheet', '');
-  loop = setInterval(tick, 260);
-}
-function stopCam(){
-  if (loop) { clearInterval(loop); loop = null; }
-  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; track = null; }
-  $('#camoff').hidden = false;
-  $('#shutter').classList.remove('live');
-  $('#guide').className = 'guide';
-  chip('Camera is off', '');
-}
-$('#shutter').addEventListener('click', () => stream ? stopCam() : startCam());
-$('#torch').addEventListener('click', async () => {
-  if (!track) { toast('Turn the camera on first'); return; }
-  const on = !$('#torch').classList.contains('on');
-  try { await track.applyConstraints({ advanced:[{ torch:on }] }); $('#torch').classList.toggle('on', on); }
-  catch { toast('This phone has no torch control'); }
-});
-
-function tick(){
-  if (busy || !video.videoWidth) return;
-  busy = true;
-  try {
-    work.width = video.videoWidth; work.height = video.videoHeight;
-    const cx = work.getContext('2d', { willReadFrequently:true });
-    cx.drawImage(video, 0, 0);
-    const img = cx.getImageData(0, 0, work.width, work.height);
-    handle(img, true);
-  } finally { busy = false; }
-}
-
-/* ---------------- photo import ---------------- */
-$('#pickWrap').addEventListener('click', () => $('#pick').click());
-$('#pick').addEventListener('change', async e => {
-  const files = [...e.target.files]; e.target.value = '';
-  if (!files.length) return;
-  stopCam();
-  let done = 0, failed = 0;
-  for (const f of files) {
-    chip(`Reading ${done+1} of ${files.length}`, '');
-    const bmp = await createImageBitmap(f);
-    work.width = bmp.width; work.height = bmp.height;
-    const cx = work.getContext('2d', { willReadFrequently:true });
-    cx.drawImage(bmp, 0, 0);
-    const ok = handle(cx.getImageData(0, 0, bmp.width, bmp.height), false);
-    ok ? done++ : failed++;
-    await new Promise(r => setTimeout(r, 30));
-  }
-  chip(failed ? `${done} read, ${failed} could not be read` : `${done} read`, failed ? 'warn' : 'ok');
-});
-
-/* ---------------- the read ---------------- */
-function handle(imageData, live){
-  let res;
-  try { res = readSheet(imageData, { itemCount:S.exam.items, paper:S.exam.paper }); }
-  catch(e){ chip(e.message, 'bad'); return false; }
-
-  if (!res.ok){
-    if (live) { $('#guide').className = 'guide'; chip(hint(res.reason), ''); }
-    else chip(hint(res.reason), 'bad');
-    return false;
-  }
-  $('#guide').className = 'guide found';
-
-  const no = res.identity.studentNo;
-  const fingerprint = (no ?? 'x') + ':' + res.results.map(r => r.mark || '-').join('');
-  if (live && fingerprint === lastKey) { chip('Same paper, place the next one', 'ok'); return false; }
-  lastKey = fingerprint;
-
-  commit(res);
-  return true;
-}
-function hint(reason){
-  if (/four corner/i.test(reason)) return 'Show all four corners of the paper';
-  if (/size/i.test(reason)) return 'Move the phone back a little';
-  if (/which way up/i.test(reason)) return 'Flatten the paper, the corner mark is unclear';
-  if (/cropped/i.test(reason)) return 'The sheet is cut off, move back';
-  return reason;
-}
-
-function commit(res){
-  const paper = {
-    id: Date.now() + Math.random(),
-    no: res.identity.studentNo,
-    set: res.identity.set,
-    idStatus: res.identity.status,
-    marks: Object.fromEntries(res.results.map(r => [r.item, r.mark])),
-    status: Object.fromEntries(res.results.map(r => [r.item, r.status])),
-    opts: Object.fromEntries(res.results.filter(r => r.options).map(r => [r.item, r.options])),
-    at: Date.now(),
-  };
-  // rescanning a learner replaces the earlier record
-  if (paper.no != null){
-    const i = S.papers.findIndex(p => p.no === paper.no);
-    if (i >= 0) S.papers.splice(i, 1, paper); else S.papers.push(paper);
-  } else S.papers.push(paper);
-  save();
-  score(paper);
-  showCard(paper);
-  beep(paper.flags > 0);
-  drawResults(); drawBadge();
-}
-
-function score(p){
-  let right = 0, flags = 0;
-  for (let q = 1; q <= S.exam.items; q++){
-    if (String(p.status[q] || '').startsWith('flag')) flags++;
-    else if (S.exam.key[q] && p.marks[q] === S.exam.key[q]) right++;
-  }
-  p.score = right; p.flags = flags;
-  return p;
-}
-function regradeAll(){ S.papers.forEach(score); save(); drawResults(); drawBadge(); }
-
-/* ---------------- result card ---------------- */
-let current = null;
-function showCard(p){
-  current = p;
-  $('#cScore').innerHTML = `${p.score}<small>/${S.exam.items}</small>`;
-  $('#cWho').textContent = p.no != null
-    ? `Student No. ${String(p.no).padStart(2,'0')}${p.set ? ' · Set ' + p.set : ''}`
-    : 'Student number not shaded';
-  $('#cFlags').innerHTML = p.flags
-    ? `<span class="warn">${p.flags} item${p.flags>1?'s':''} need you to look</span>`
-    : `<span class="ok">Nothing flagged</span>`;
-  $('#cReview').hidden = !p.flags;
-  $('#card').hidden = false;
-  requestAnimationFrame(() => $('#card').classList.add('up'));
-}
-function hideCard(){ $('#card').classList.remove('up'); setTimeout(() => $('#card').hidden = true, 220); }
-$('#cNext').addEventListener('click', () => { hideCard(); chip('Place the next paper', ''); });
-$('#cReview').addEventListener('click', () => { hideCard(); openReview(current); });
-
-/* ---------------- flag review ---------------- */
-function openReview(p){
-  if (!p) return;
-  const flagged = [];
-  for (let q = 1; q <= S.exam.items; q++) if (String(p.status[q]||'').startsWith('flag')) flagged.push(q);
-  $('#rSub').textContent = `${flagged.length} item${flagged.length>1?'s':''} on Student No. ${p.no ?? '?'}`;
-  $('#rBody').innerHTML = flagged.map(q => {
-    const why = { flag_faint:'Too faint to be sure', flag_multi:'Two marks found',
-                  flag_close:'Two marks too close to call', flag_unread:'Could not be read' }[p.status[q]] || 'Unclear';
-    return `<div class="ritem" data-q="${q}">
-      <div class="rhead"><b>Item ${q}</b><span>${why}</span></div>
-      <div class="ropts">
-        ${OPTS.map(o => `<button class="ropt" data-q="${q}" data-o="${o}">${o}</button>`).join('')}
-        <button class="ropt blank" data-q="${q}" data-o="">Blank</button>
-      </div></div>`;
-  }).join('');
-  $('#review').hidden = false;
-  reviewTarget = p;
-}
-let reviewTarget = null;
-$('#rBody').addEventListener('click', e => {
-  const b = e.target.closest('.ropt'); if (!b) return;
-  const q = +b.dataset.q;
-  b.closest('.ropts').querySelectorAll('.ropt').forEach(x => x.classList.remove('on'));
-  b.classList.add('on');
-  reviewTarget.marks[q] = b.dataset.o || null;
-  reviewTarget.status[q] = MARK.MARKED;
-});
-$('#rDone').addEventListener('click', () => {
-  score(reviewTarget); save(); $('#review').hidden = true;
-  drawResults(); drawBadge(); toast('Saved');
-});
-$('#rClose').addEventListener('click', () => { $('#review').hidden = true; });
-
-/* ---------------- results ---------------- */
-function drawResults(){
-  const n = S.papers.length;
-  if (!n){ $('#sum').innerHTML = `<div class="empty">No papers yet. Scan one from the Scan tab.</div>`;
-           $('#papers').innerHTML = ''; return; }
-  const scores = S.papers.map(p => p.score ?? 0);
-  const mean = scores.reduce((a,b) => a+b, 0) / n;
-  const mps = (mean / S.exam.items) * 100;
-  const flags = S.papers.reduce((a,p) => a + (p.flags||0), 0);
-  $('#sum').innerHTML = `
-    <div class="stat"><b>${n}</b><small>papers</small></div>
-    <div class="stat"><b>${mps.toFixed(1)}</b><small>MPS</small></div>
-    <div class="stat"><b>${mean.toFixed(1)}</b><small>mean score</small></div>
-    <div class="stat ${flags?'warn':''}"><b>${flags}</b><small>flagged</small></div>`;
-  $('#papers').innerHTML = [...S.papers].sort((a,b) => (a.no??999)-(b.no??999)).map(p => `
-    <button class="paper${p.flags?' hasflag':''}" data-id="${p.id}">
-      <span class="pno">${p.no != null ? String(p.no).padStart(2,'0') : '??'}</span>
-      <span class="pmid"><b>${p.score ?? 0} of ${S.exam.items}</b>
-        <small>${p.flags ? p.flags + ' flagged' : 'clean'}${p.set ? ' · Set '+p.set : ''}</small></span>
-      <span class="pct">${Math.round((p.score??0)/S.exam.items*100)}%</span>
-    </button>`).join('');
-}
-$('#papers').addEventListener('click', e => {
-  const b = e.target.closest('.paper'); if (!b) return;
-  const p = S.papers.find(x => String(x.id) === b.dataset.id);
-  if (p && p.flags) openReview(p); else if (p) showCard(p);
-});
-function drawBadge(){
-  const f = S.papers.reduce((a,p) => a + (p.flags||0), 0);
-  const b = $('#badge'); b.hidden = !f; b.textContent = f > 99 ? '99+' : f;
-}
-
-/* ---------------- bits ---------------- */
-function chip(text, kind){ const c = $('#chip'); c.textContent = text; c.className = 'chip ' + (kind||''); }
-let toastT;
-function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1900); }
-let actx;
-function beep(warn){
-  try { actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.connect(g); g.connect(actx.destination);
-    o.frequency.value = warn ? 440 : 880; g.gain.value = 0.06;
-    o.start(); o.stop(actx.currentTime + (warn ? 0.18 : 0.09));
-  } catch {}
-}
-window.addEventListener('resize', () => { if ($('#sc-sheets').classList.contains('on')) drawSheet(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
-
-/* ---------------- boot ---------------- */
-$('#exTitle').value = S.exam.title; $('#exItems').value = S.exam.items; $('#exPaper').value = S.exam.paper;
-drawKey(); drawResults(); drawBadge(); go('scan');
-if ('serviceWorker' in navigator && location.protocol !== 'file:')
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-</script>
+<script type="module" src="js/app/main.js"></script>
 </body>
 </html>

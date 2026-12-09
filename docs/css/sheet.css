@@ -16,6 +16,21 @@
 
 .sheet > * { position: absolute; box-sizing: border-box; }
 
+/* --- the slip -----------------------------------------------------------
+   A page may be cut into two, three or four answer sheets. Each slip is its
+   own millimetre space with its own origin, which is what lets the renderer
+   draw one geometry several times instead of solving several geometries.
+   It clips, so a slip can never put a mark on its neighbour. */
+.slip { position: absolute; overflow: hidden; }
+.slip > * { position: absolute; box-sizing: border-box; }
+
+/* The line the teacher cuts along. Thin, grey and dashed, so a camera that
+   catches it in frame reads nothing that could pass for a corner marker. */
+.cut    { border: 0; }
+.cut-h  { height: 0; border-top: 0.25mm dashed #b0b0b0; }
+.cut-v  { width: 0;  border-left: 0.25mm dashed #b0b0b0; }
+.cutlbl { text-align: center; color: #9a9a9a; letter-spacing: .08em; }
+
 /* --- registration marks, never style these away ------------------------ */
 .fid       { background: #000; }
 .fid-hole  { background: #fff; }
@@ -54,8 +69,36 @@
 .qr        { object-fit: contain; }
 .logo      { object-fit: contain; opacity: .92; }
 .qr-ph     { border: 0.3mm dashed #999; }
+
+/* The machine readable mark. Solid black cells on bare paper, with a hairline
+   frame so a teacher can see it is meant to be there and a photocopier that
+   crops the corner shows it. Nothing here may change a cell's size: the
+   scanner samples these at coordinates from sheet/geometry.js. */
+.codecell  { background: #000; }
+.codeframe { border: 0.2mm solid #bbb; }
 .rulerbar  { background: #000; }
 .rulertick { background: #000; }
+
+/* --- stepping the type down with the slip --------------------------------
+   The geometry gives each tier less room for the same words, so the words
+   get smaller with it. Sizes only, never a position. */
+.t.code { font-size: 2.0mm; letter-spacing: -.01em; }
+
+.tier-half .t.ttl     { font-size: 3.8mm; }
+.tier-half .t.lbl     { font-size: 2.7mm; }
+.tier-half .t.nm      { font-size: 3.0mm; }
+.tier-half .t.tiny    { font-size: 2.1mm; }
+.tier-half .t.num     { font-size: 2.7mm; }
+.tier-half .t.opthead { font-size: 2.3mm; }
+.tier-half .t.code    { font-size: 1.8mm; }
+
+.tier-quarter .t.ttl     { font-size: 3.3mm; }
+.tier-quarter .t.lbl     { font-size: 2.5mm; }
+.tier-quarter .t.nm      { font-size: 2.8mm; }
+.tier-quarter .t.tiny    { font-size: 1.9mm; }
+.tier-quarter .t.num     { font-size: 2.5mm; }
+.tier-quarter .t.opthead { font-size: 2.1mm; }
+.tier-quarter .t.code    { font-size: 1.7mm; }
 
 /* --- print --------------------------------------------------------------- */
 body.print { margin: 0; padding: 0; background: #fff; }

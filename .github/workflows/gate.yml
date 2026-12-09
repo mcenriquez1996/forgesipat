@@ -22,11 +22,35 @@ jobs:
       - name: Install an image decoder
         run: npm install --no-save sharp
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Geometry self check
         run: node tools/geomcheck.mjs
 
+      - name: The overview page imports the geometry and keeps no copy
+        run: node tools/overviewcheck.mjs
+
       - name: Service worker cache list is current
         run: node tools/swgen.mjs --check
+
+      - name: Reported numbers match hand arithmetic
+        run: node tools/analysis_check.mjs
+
+      - name: Progress, feedback and reports match hand arithmetic
+        run: node tools/progress_check.mjs
+
+      - name: Workbook and PDF files open and read back
+        run: node tools/export_check.mjs
+
+      - name: Photograph the sheets the way a phone would
+        run: |
+          python -m pip install --quiet pillow numpy
+          python tools/phoneshots.py
+
+      - name: Read those photographs back, and refuse the wrong ones
+        run: node tools/scan_check.mjs
 
       - name: Accuracy gate
         run: node tools/gate.mjs

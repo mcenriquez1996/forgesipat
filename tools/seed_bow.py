@@ -12,7 +12,12 @@ source and never reaches outside its own folder at runtime.
 
 Usage
     python tools/seed_bow.py "<path to Third-Term-BOW-verified-scope.json>"
-    python tools/seed_bow.py            # uses DEFAULT_SOURCE below
+    EDUFORGE_BOW_SOURCE=<path> python tools/seed_bow.py
+
+The source lives outside this repository, in whichever folder holds the
+material library. Its path is given on the command line or in the
+environment, never written down here: this repository is public, and where
+somebody keeps their own files is nobody else's business.
 """
 
 import json
@@ -25,11 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 OUT = os.path.join(REPO, "docs", "data", "bow-t3.json")
 
-DEFAULT_SOURCE = os.path.join(
-    os.path.expanduser("~"),
-    os.environ.get("EDUFORGE_BOW_DIR", ""),
-    "Third-Term-BOW-verified-scope.json",
-)
+DEFAULT_SOURCE = os.environ.get("EDUFORGE_BOW_SOURCE", "")
 
 GRADE_NUM = re.compile(r"(\d+)")
 FIRST_NUM = re.compile(r"(\d+)")

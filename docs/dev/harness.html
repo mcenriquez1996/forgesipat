@@ -36,6 +36,24 @@
         <input id="items" type="number" min="1" max="100" value="50">
       </div>
       <div>
+        <label for="opts">Choices on the sheet</label>
+        <select id="opts">
+          <option value="2">A to B</option>
+          <option value="3">A to C</option>
+          <option value="4">A to D</option>
+          <option value="5" selected>A to E</option>
+        </select>
+      </div>
+      <div>
+        <label for="cut">Sheets a page</label>
+        <select id="cut">
+          <option value="1" selected>1, whole page</option>
+          <option value="2">2, half crosswise</option>
+          <option value="3">3, bands</option>
+          <option value="4">4, quarters</option>
+        </select>
+      </div>
+      <div>
         <label for="paper">Paper</label>
         <select id="paper">
           <option value="a4">A4</option>
@@ -94,6 +112,10 @@ async function run() {
     res = readSheet(imageData, {
       itemCount: parseInt($('items').value, 10),
       paper: $('paper').value,
+      options: parseInt($('opts').value, 10),
+      // The slip in the photograph was cut off a page of this many. Read it
+      // against any other cut and every coordinate is wrong.
+      partitions: parseInt($('cut').value, 10),
     });
   } catch (err) {
     setStatus('bad', err.message); return;
@@ -165,7 +187,7 @@ function showTimings(t) {
 function showRead(results) {
   $('read').innerHTML = results.map(r => {
     const cls = r.status === MARK.MARKED ? 'marked' : r.status === MARK.BLANK ? 'blank' : 'flag';
-    const label = r.mark || (r.options ? r.options.join('/') : '—');
+    const label = r.mark || (r.options ? r.options.join('/') : 'none');
     return `<div>${r.item}. <span class="pill ${cls}">${label}</span>
             <span class="mono" style="opacity:.6">${r.fills.map(f => f.toFixed(2)).join(' ')}</span></div>`;
   }).join('');

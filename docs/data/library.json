@@ -1,0 +1,102 @@
+{
+  "generated": "2026-12-08",
+  "term": 3,
+  "note": "A catalogue of what the publisher has written, by grade and week. One way snapshot, recorded by hand from the production record. It carries titles and coverage only, never a file path and never a document, so nothing in the material library is read, moved or changed by this app.",
+  "scopeNote": "Coverage is stated as it stood on the date above. A line marked term wide is not tied to a single week.",
+  "lines": [
+    {
+      "id": "las",
+      "name": "Learning Activity Sheet",
+      "forWhom": "learner",
+      "use": "Give the learner the week again, on paper, with the teacher handout beside it.",
+      "coverage": { "8": "1-10", "9": "1-10", "10": "1-10", "11": "1-10" }
+    },
+    {
+      "id": "commercial-las",
+      "name": "Workbook and answer key",
+      "forWhom": "learner",
+      "use": "A printed workbook week with its own answer key, ready to hand out.",
+      "coverage": { "11": "1-10" }
+    },
+    {
+      "id": "le",
+      "name": "Lesson Exemplar",
+      "forWhom": "teacher",
+      "use": "The full MATATAG exemplar for the week, with the activity sheet embedded.",
+      "coverage": { "7": "1", "8": "1-10", "9": "1-10", "10": "1-10", "11": "1-10" }
+    },
+    {
+      "id": "lp",
+      "name": "Lesson Plan, five sessions",
+      "forWhom": "teacher",
+      "use": "The DepEd lesson plan for the week, session by session.",
+      "coverage": { "7": "1", "8": "1-10", "9": "1-10", "10": "1-10", "11": "1-10" }
+    },
+    {
+      "id": "lp4",
+      "name": "Lesson Plan, four days",
+      "forWhom": "teacher",
+      "use": "The same week rebudgeted to four sixty minute sessions.",
+      "coverage": { "7": "1-10", "8": "1-10", "9": "1-10", "10": "1-10", "11": "1-10" }
+    },
+    {
+      "id": "ilaw",
+      "name": "Detailed Lesson Plan, scripted",
+      "forWhom": "teacher",
+      "use": "A fully scripted plan for a teacher taking the week cold.",
+      "coverage": { "7": "1-10", "8": "1-10", "9": "1-10", "10": "1-10", "11": "1-10" }
+    },
+    {
+      "id": "beamer",
+      "name": "Projector deck",
+      "forWhom": "class",
+      "use": "Four decks a week, one a day, aligned to the lesson plan.",
+      "coverage": { "7": "1-10", "10": "1-10" }
+    },
+    {
+      "id": "ppt",
+      "name": "PowerPoint day deck",
+      "forWhom": "class",
+      "use": "An animated day deck, large type, built to be read from the back row.",
+      "coverage": { "8": "6-10", "10": "6-10", "11": "1-10" }
+    },
+    {
+      "id": "interactive",
+      "name": "Interactive presentation",
+      "forWhom": "class",
+      "use": "A click through deck for the day, one element at a time.",
+      "coverage": { "11": "1-10" }
+    },
+    {
+      "id": "quiz",
+      "name": "Weekly Long Quiz",
+      "forWhom": "learner",
+      "use": "Fifteen items on the week, with its own table of specifications.",
+      "coverage": { "7": "1-10", "8": "1-10", "9": "1-10", "10": "1-10", "11": "1-10" }
+    },
+    {
+      "id": "pt",
+      "name": "Performance Task",
+      "forWhom": "learner",
+      "termWide": true,
+      "use": "Four tasks a grade, two individual and two collaborative, with teacher keys.",
+      "coverage": { "7": "term", "8": "term", "9": "term", "10": "term", "11": "term" }
+    },
+    {
+      "id": "game",
+      "name": "Interactive review game",
+      "forWhom": "class",
+      "termWide": true,
+      "use": "An offline game board for a whole class review before the test.",
+      "coverage": { "7": "term", "8": "term", "9": "term", "10": "term", "11": "term" }
+    },
+    {
+      "id": "worksheet",
+      "name": "Summative and term examination suite",
+      "forWhom": "learner",
+      "termWide": true,
+      "use": "Two summative tests and a term examination, each with a key and a table of specifications.",
+      "coverage": { "11": "term" }
+    }
+  ]
+}

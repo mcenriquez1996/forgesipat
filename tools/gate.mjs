@@ -82,6 +82,10 @@ async function main() {
     const res = readSheet(imageData, {
       itemCount: truth.itemCount,
       paper: truth.paper || 'a4',
+      // the sheet in the photograph was printed with this many choices, and
+      // reading it against any other number is reading the wrong grid
+      options: truth.options || 5,
+      partitions: truth.partitions || 1,
     });
 
     if (!res.ok) {

@@ -16,6 +16,7 @@ import { refineRows } from './timing.js';
 import { sampleAll } from './sample.js';
 import { classifySheet, summarise, DEFAULTS } from './classify.js';
 import { readIdentity } from './identity.js';
+import { readCode, matchesSheet } from './code.js';
 import { layout } from '../sheet/geometry.js';
 
 export const DETECT_WIDTH = 800;
@@ -25,13 +26,38 @@ export const DETECT_WIDTH = 800;
  * @param {object} opts
  * @param {number} opts.itemCount
  * @param {string} [opts.paper]
- * @param {string} [opts.form]
+ * @param {number} [opts.options]  choices an item carries, must match the printed sheet
+ * @param {number} [opts.partitions] slips the page was cut into, must match the printed sheet
  * @param {object} [opts.thresholds]
  * @returns {object} result
  */
-export function readSheet(imageData, { itemCount, paper = 'a4', form = null, thresholds = DEFAULTS } = {}) {
+export function readSheet(imageData, opts = {}) {
+  return run(imageData, opts, true);
+}
+
+/**
+ * The same read with the sheet code gate switched off.
+ *
+ * FOR THE TEST HARNESS ONLY. The app must never call this, and
+ * tools/scan_check.mjs refuses the run if anything under docs/js/app does.
+ * It exists so the harness can measure what the gate is worth: for every
+ * photograph it reads the answers twice, once gated and once not, and the
+ * question it answers is whether a sheet the gate refused would in fact
+ * have been graded wrong. On the harshest photographs it would have been
+ * graded wrong by forty three answers in fifty, which is why the gate is
+ * there and why that number is measured rather than asserted.
+ */
+export function readSheetUnchecked(imageData, opts = {}) {
+  return run(imageData, opts, false);
+}
+
+function run(imageData, { itemCount, paper = 'a4', options = 5, partitions = 1,
+                          thresholds = DEFAULTS } = {}, gateOnCode = true) {
   const t0 = now();
-  const geometry = layout({ itemCount, paper, form });
+  // The slip in the photograph is a whole answer sheet, cut away from its
+  // neighbours before it was handed out, so the geometry below is the slip's
+  // and the pipeline never has to know how many came off one page.
+  const geometry = layout({ itemCount, paper, options, partitions });
 
   const full = toGray(imageData);
   const small = downscaleTo(full, DETECT_WIDTH);
@@ -69,6 +95,31 @@ export function readSheet(imageData, { itemCount, paper = 'a4', form = null, thr
   const mmPerPx = geometry.page.w / Math.hypot(b.x - a.x, b.y - a.y);
   const tH = now();
 
+  // The sheet's own code, read before a single answer is sampled.
+  //
+  // This is the gate that stops the app grading whatever paper happens to be
+  // under the camera against whatever test happens to be open. Everything
+  // below this line assumes the paper IS the open test, and until this check
+  // existed that assumption was never tested at all.
+  const codeRead = readCode(full, H, geometry, mmPerPx);
+  if (!codeRead.ok && gateOnCode) {
+    return {
+      ok: false, stage: 'code', reason: codeRead.reason,
+      advice: 'Fill the frame with the sheet and let it focus. If it still will '
+            + 'not read, this paper may be from a different test.',
+      geometry,
+    };
+  }
+  const match = codeRead.ok ? matchesSheet(codeRead.spec, geometry) : { ok: true };
+  if (!match.ok && gateOnCode) {
+    return {
+      ok: false, stage: 'code', reason: match.reason,
+      advice: 'Open the test this sheet belongs to, or print the class a new set.',
+      mismatch: match.mismatch, sheetSays: codeRead.spec, geometry,
+    };
+  }
+  const tCode = now();
+
   // Calibration ruler. A sheet printed at "Fit to page" reads short.
   const scaleCheck = checkRuler(geometry, mmPerPx, full);
 
@@ -102,7 +153,8 @@ export function readSheet(imageData, { itemCount, paper = 'a4', form = null, thr
       threshold: tThresh - tGray,
       fiducials: tFid - tThresh,
       homography: tH - tFid,
-      timing: tRows - tH,
+      code: tCode - tH,
+      timing: tRows - tCode,
       sample: tSample - tRows,
       classify: tEnd - tSample,
       total: tEnd - t0,

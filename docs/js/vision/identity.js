@@ -42,6 +42,10 @@ function pickDigit(gray, H, bubbles, mmPerPx, t) {
 }
 
 function pickSet(gray, H, bubbles, mmPerPx, t) {
+  // A quarter slip has no width for the set bubbles, so the geometry draws
+  // none and the sheet can only ever have been set A. Saying so beats
+  // flagging every paper in the class for a question the sheet never asked.
+  if (!bubbles.length) return { value: 'A', reason: 'single_set', fills: [] };
   const fills = bubbles.map(b => ({ v: b.set, fill: sampleBubble(gray, H, b, mmPerPx).fill }));
   return decide(fills, t, 'v');
 }

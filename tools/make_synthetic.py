@@ -47,6 +47,16 @@ def main():
     for t in G["timing"]:
         d.rectangle([mm(t["x"]), mm(t["y"]-t["h"]/2), mm(t["x"]+t["w"]), mm(t["y"]+t["h"]/2)], fill=22)
 
+    # The sheet's own code. Without it the scanner refuses this sheet, and
+    # rightly: a paper that does not say which test it belongs to is a paper
+    # that can be graded against any of them.
+    half = G["code"]["cell"] / 2
+    for cell in G["codeCells"]:
+        if not cell["bit"]:
+            continue
+        d.rectangle([mm(cell["x"]-half), mm(cell["y"]-half),
+                     mm(cell["x"]+half), mm(cell["y"]+half)], fill=14)
+
     def circle(cx, cy, r, outline=None, fill=None, width=1):
         d.ellipse([mm(cx-r), mm(cy-r), mm(cx+r), mm(cy+r)], outline=outline, fill=fill, width=width)
 

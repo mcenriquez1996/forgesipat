@@ -55,9 +55,14 @@ export function findFiducials(bin, w, h, gray = null) {
   // throws away every marker. Measured on a synthetic sheet, that filter
   // kept 75 bubbles and discarded all four corners.
   //
-  // A 10mm marker against a 4.2mm bubble is about six times the area, so
-  // anchoring on the large end separates them cleanly. Several anchors are
-  // tried because the largest blob may be a smudge, a staple or a logo.
+  // A marker is several times the area of a bubble, so anchoring on the large
+  // end separates them cleanly. On a whole page that is a 10mm square against
+  // a 4.6mm circle, about six times. On a quarter slip the markers shrink to
+  // 7mm and the ratio falls to about three, which is why the band below is
+  // 0.45 of the anchor and not 0.3, and why tools/geomcheck.mjs refuses any
+  // sheet whose markers are less than two and a half times its bubbles.
+  // Several anchors are tried because the largest blob may be a smudge, a
+  // staple or a logo.
   const bySize = [...cands].sort((a, b) => b.area - a.area);
   let geo = null;
 
@@ -69,12 +74,35 @@ export function findFiducials(bin, w, h, gray = null) {
     const quad = extremes(group);
     if (!quad) continue;
 
-    // The markers span the page. Four blobs huddled together are not them.
+    // The markers span the sheet. Four blobs huddled together are not them.
+    //
+    // Measured against the MARKER, not against the picture. The rule used to
+    // ask that the shorter side of the quad cover 45% of the shorter side of
+    // the image, which quietly assumed the sheet is roughly square. A slip
+    // cut three to a page is 216mm by 93mm, and once it sits in a photograph
+    // with room around it that 45% is unreachable however good the picture
+    // is, so the app refused a perfectly readable sheet and blamed the
+    // teacher's framing. What the rule is actually for is telling four
+    // corner markers from four marks sitting close together, and the honest
+    // measure of that is how many markers wide the quad is.
     const span = Math.min(
       Math.hypot(quad.tr.cx - quad.tl.cx, quad.tr.cy - quad.tl.cy),
       Math.hypot(quad.bl.cx - quad.tl.cx, quad.bl.cy - quad.tl.cy)
     );
-    if (span < Math.min(w, h) * 0.45) continue;
+    const markerSide = Math.sqrt(anchor);
+    // The shortest sheet this app prints is a third of a page, and its
+    // markers sit eight marker widths apart across the short side. Five is
+    // well inside that and well outside any cluster.
+    if (span < markerSide * 5) continue;
+    // A weak absolute floor as well, so a sheet far away in the corner of a
+    // picture is not read at a resolution nothing else will survive.
+    //
+    // This is a looser floor than the 45% it replaces, and what it gives up
+    // is caught twice over below: the orientation test needs one of the four
+    // to be brighter at its centre than its own body, which no group of
+    // bubbles is, and behind that the sheet code will not decode unless the
+    // quad really was the four corners of this sheet.
+    if (span < Math.min(w, h) * 0.15) continue;
 
     geo = quad;
     break;

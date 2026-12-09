@@ -3,7 +3,7 @@
  "paper": "a4",
  "studentNo": 14,
  "set": "A",
- "note": "SYNTHETIC, drawn from the geometry rather than photographed. A baseline only. It does not substitute for the real corpus.",
+ "note": "SYNTHETIC, drawn from the geometry rather than photographed. A regression baseline only. It does not substitute for the real corpus.",
  "answers": {
   "1": "A",
   "2": "C",
