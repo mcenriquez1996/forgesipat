@@ -221,3 +221,21 @@ badly. Photograph it in bad light with a mid range phone. Put the images in
 `corpus/images/` and the hand keyed truth in `corpus/truth/`.
 
 Those photographs become the accuracy gate, and the accuracy gate is the product.
+
+---
+
+## Licence
+
+PolyForm Noncommercial 1.0.0. The full text is in [LICENSE](LICENSE).
+
+In plain words. Teachers, schools, universities, government offices, charities and
+anyone studying or experimenting may use this, change it and pass it on, free, with
+no permission needed and no time limit. Selling it, or building a paid product or
+service on it, is not permitted without a separate licence from EduForge PH.
+
+That second sentence is the only reason this licence is here. The code is a client
+side web app, so anyone can already read it in a browser. The licence does not hide
+anything. It says what somebody may do with what they can plainly see.
+
+Nothing here limits what EduForge PH may do with its own work, including selling it
+or licensing it to others on different terms.
