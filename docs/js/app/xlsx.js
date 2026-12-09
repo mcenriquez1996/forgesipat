@@ -311,7 +311,7 @@ ${named.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Con
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
  xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"
  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<dc:creator>EduForge Check</dc:creator><cp:lastModifiedBy>EduForge Check</cp:lastModifiedBy>
+<dc:creator>ForgeSipat</dc:creator><cp:lastModifiedBy>ForgeSipat</cp:lastModifiedBy>
 </cp:coreProperties>`),
     },
     {
@@ -319,7 +319,7 @@ ${named.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Con
       data: utf8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"
  xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
-<Application>EduForge Check</Application>
+<Application>ForgeSipat</Application>
 </Properties>`),
     },
     {

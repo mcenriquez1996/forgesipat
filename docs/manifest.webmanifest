@@ -1,7 +1,7 @@
 {
-  "name": "EduForge Check",
-  "short_name": "EduForge",
-  "description": "Offline bubble sheet checker and instructional design tools for Philippine teachers.",
+  "name": "ForgeSipat",
+  "short_name": "ForgeSipat",
+  "description": "Every mark. Every learner. Every progress. Offline bubble sheet checker and instructional design tools for Philippine teachers.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

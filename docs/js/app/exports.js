@@ -82,7 +82,7 @@ const subCell = v => cell(v, ST.subtitle);
 function summarySheet(a) {
   const { stats, kr, exam, section } = a;
   const rows = [
-    [titleCell('EduForge Check')],
+    [titleCell('ForgeSipat')],
     [subCell('Every figure in this workbook was computed on the teacher\'s own phone, offline.')],
     [],
     [labelCell('School'), txt(a.school || 'Name of school')],
@@ -292,7 +292,7 @@ function docSignatures(doc, teacher, label, second) {
 }
 
 function footerFor(exam) {
-  return `EduForge Check   ${exam?.title || ''}`;
+  return `ForgeSipat   ${exam?.title || ''}`;
 }
 
 /* ---------- parent ---------- */

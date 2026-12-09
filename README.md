@@ -1,4 +1,7 @@
-# EduForge Check
+# ForgeSipat
+
+**Every mark. Every learner. Every progress.**
+by EduForge PH
 
 An offline bubble sheet checker and instructional design tool for Philippine teachers.
 Scan an answer sheet with a phone camera, get the score, the DepEd MPS, item analysis

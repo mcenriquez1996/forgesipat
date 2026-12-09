@@ -4,7 +4,7 @@
    runs before deploying. Do not hand edit CACHE_FILES. */
 
 const VERSION = 'v0.0.1';
-const CACHE = `eduforge-check-${VERSION}`;
+const CACHE = `forgesipat-${VERSION}`;
 
 /* BEGIN CACHE_FILES */
 const CACHE_FILES = [
