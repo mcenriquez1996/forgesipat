@@ -104,10 +104,14 @@ docs/                 the app, and the GitHub Pages root
     pipeline.js       the whole read, start to finish
   data/bow-t3.json    competency spine, a one way snapshot
   data/library.json   what has been written, by grade and week, titles only
+  sheet/code.js       what the printed code carries, and how it reads back
+  vision/code.js      reading that code off the paper, and refusing a stranger
 tools/                development only, never shipped
 corpus/               the accuracy gate's sheets and hand keyed truth
-docs-project/         research, scope and build plan
 ```
+
+The scope, the market research and the build plan are deliberately not in this
+repository. They hold pricing and competitor work, and this repository is public.
 
 ### Why `geometry.js` matters more than anything else here
 
